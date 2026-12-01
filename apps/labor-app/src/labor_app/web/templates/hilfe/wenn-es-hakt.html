@@ -1,0 +1,96 @@
+<p><strong>Warum:</strong> Die App bricht lieber ab, als etwas Falsches oder Persönliches weiterzugeben. Eine Meldung heißt also meist: Die App hat aufgepasst.</p>
+<p><strong>Was du tust:</strong> Such die Meldung in der Tabelle. Rechts steht, was du tust.</p>
+
+<table class="liste">
+  <thead><tr><th>Was passiert</th><th>Was du tust</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Rotes Banner: „Achtung: Der Tresor mit den Echtdaten liegt in einem Cloud-Sync-Ordner (…). Namen und Geburtsdaten werden so in die Cloud synchronisiert. Bitte LABOR_BASIS oder LABOR_TRESOR auf einen lokalen Ordner setzen.“</td>
+      <td>Arbeite nicht weiter. {{ MARKE.kontakt_satz }} Die Labordaten müssen aus dem Cloud-Ordner heraus auf ein lokales Laufwerk. Der letzte Satz der Meldung ist für die Technik gedacht.</td>
+    </tr>
+    <tr>
+      <td>Rotes Banner: „Kunden-IDs sind noch im alten Format. Bitte die App beenden und `uv run labor-app --ids-migrieren` ausfuehren (siehe UPDATE_LIES_MICH).“</td>
+      <td>{{ MARKE.kontakt_satz }} Die Umstellung macht ihr zusammen.</td>
+    </tr>
+    <tr>
+      <td>„An Claude übergeben“ ist grau, daneben steht „Erst alle Prüfpunkte erledigen.“</td>
+      <td>Offene Prüfpunkte → nichts geht raus. Arbeite jeden Prüfpunkt auf der Seite des Berichts ab: „Passt so“, „Korrigieren“, „Zeile weglassen“, „Ist kein Messwert“ oder „Hinweis weglassen“. Ein Treffer mit Name oder Geburtsdatum muss meist heraus, z. B. mit einer besseren Kopflinie in „Labor anlernen“. Ist es kein Kundendatum (falsch geschriebener Name, anderes Datum, anderer Mensch), klickst du „Akzeptieren“ und bestätigst mit „Ja, akzeptieren“.</td>
+    </tr>
+    <tr>
+      <td>Prüfpunkt „Bei der letzten Kontrolle vor dem Schreiben wurde noch … gefunden“, auch direkt unter dem Knopf zum Freigeben</td>
+      <td>Kurz vor dem Schreiben hat die App noch Name oder Geburtsdatum gefunden und nichts geschrieben. Ist es wirklich ein Kundendatum, schwärze die Stelle oder nimm sie heraus. Sonst „Akzeptieren“, im Fenster „Ja, akzeptieren“, dann noch einmal freigeben. Die Akzeptanz gilt nur für diesen Bericht und nur, solange der Inhalt gleich bleibt.</td>
+    </tr>
+    <tr>
+      <td>Eine schwarze Fläche mit Schloss (🔒) verdeckt etwas, das kein Kundendatum ist</td>
+      <td>Tipp die Fläche an. Im Fenster „Fläche wirklich ausschalten?“ klickst du „Ja, ausschalten“. Danach meldet die App die Stelle noch einmal als Prüfpunkt, den du ebenfalls akzeptierst.</td>
+    </tr>
+    <tr>
+      <td>„Geburtsdatum im Bericht (…) passt nicht zu …“</td>
+      <td>Prüf, ob du den Bericht beim richtigen Kunden eingelesen hast. Wenn nicht: beim richtigen Kunden neu einlesen.</td>
+    </tr>
+    <tr>
+      <td>Prüfpunkt „Wert unplausibel“</td>
+      <td>Vergleich den Wert mit dem Original auf der Seite des Berichts. Stimmt er, klickst du „Passt so“. Ist es ein Tippfehler, korrigierst du ihn. Der Punkt hält nichts an.</td>
+    </tr>
+    <tr>
+      <td>Prüfpunkt „Der Name ist vielleicht abgeschnitten …“</td>
+      <td>Vergleiche den Namen mit dem Original. Ist er vollständig, „Passt so“. Fehlen Buchstaben, „Korrigieren“ – der Vorschlag der App steht schon im Feld. Flecken im Scan verschlucken Buchstaben, deshalb kommt der Hinweis.</td>
+    </tr>
+    <tr>
+      <td>Prüfpunkt „Einheit ungewöhnlich“</td>
+      <td>Steht die Einheit so im Bericht? Dann „Passt so“. Passt sie nicht zum Parameter, „Korrigieren“ und die richtige Einheit eintragen.</td>
+    </tr>
+    <tr>
+      <td>Prüfpunkt „Referenzbereich anders“</td>
+      <td>Der Bereich aus dem Bericht gilt, die App rechnet damit. Ist er für dieses Labor richtig, klickst du „Passt so“. Stimmt er nicht, hilft der Bericht im Original weiter, nicht die App.</td>
+    </tr>
+    <tr>
+      <td>Bei einem Musterbericht: „Freigeben“ geht nicht, die App nennt den Musterbericht als Grund</td>
+      <td>Das ist richtig so. Ein Musterbericht geht nie an Claude. Lerne das Labor an und wähle danach „Fertig – Musterbericht löschen“. Den echten Bericht liest du beim Kunden ein.</td>
+    </tr>
+    <tr>
+      <td>Status „Labor unbekannt – bitte anlernen“</td>
+      <td>Klick „Labor anlernen“ (Abschnitt „Ein neues Labor anlernen“). Oder nimm den Weg „Als geschwärztes PDF an Claude“.</td>
+    </tr>
+    <tr>
+      <td>„Mehrere Vorlagen passen“</td>
+      <td>Auf der Seite „Vorlagen“ eine doppelte Vorlage in den Papierkorb legen, oder „Vorlage neu anlernen“.</td>
+    </tr>
+    <tr>
+      <td>„Der Bericht konnte nicht eingelesen werden“</td>
+      <td>Die PDF-Datei war nicht lesbar. Prüf die Datei und lade sie beim Kunden neu hoch.</td>
+    </tr>
+    <tr>
+      <td>Bei „Auswertungen → Word“: „nicht erstellt“ mit „Unbekannter Platzhalter …“, „Unbekanntes Feld in …“ oder „Fremde Kunden-ID …“</td>
+      <td>Die App setzt nur ein, was sie sicher kennt. Bitte Claude in Cowork, die Auswertung zu korrigieren: Platzhalter genau wie in der <code>CLAUDE.md</code>, nur das Kürzel dieser Person. Dann noch einmal „Jetzt einsetzen“.</td>
+    </tr>
+    <tr>
+      <td>Bei „Auswertungen → Word“: „Kundenordner nicht zugeordnet - auf der Kundenseite festlegen“</td>
+      <td>Auf der Kundenseite den Kundenordner bestätigen („Ja, das ist der Ordner“ oder „Ordner auswählen“). Dann noch einmal „Jetzt einsetzen“.</td>
+    </tr>
+    <tr>
+      <td>Bei „Auswertungen → Word“: „Ordner 30_Protokolle fehlt“</td>
+      <td>Leg im Kundenordner den Ordner <code>30_Protokolle</code> an. Dann noch einmal „Jetzt einsetzen“.</td>
+    </tr>
+    <tr>
+      <td>Doppelklick auf die App, aber nichts Neues passiert</td>
+      <td>Die App läuft schon. Ein zweiter Start öffnet nur den Browser. Schau nach einem offenen Tab von „{{ MARKE.app_name }}“.</td>
+    </tr>
+    <tr>
+      <td>Der Browser öffnet sich nicht</td>
+      <td>Ruf im Browser von Hand <code>http://127.0.0.1:5188</code> auf.</td>
+    </tr>
+    <tr>
+      <td>Windows zeigt „Der Computer wurde durch Windows geschützt“</td>
+      <td>„Weitere Informationen“, dann „Trotzdem ausführen“.</td>
+    </tr>
+    <tr>
+      <td>Eine große schwarze Fläche über den Werten, die nichts Persönliches verdeckt</td>
+      <td>Tipp die Fläche an, dann ist sie wieder aus und die Werte sind lesbar. Oder, wenn der Prüfpunkt „vielleicht ein Code“ dazu da ist: „Kein Code“ klicken.</td>
+    </tr>
+    <tr>
+      <td>Irgendetwas anderes</td>
+      <td>{{ MARKE.kontakt_satz }}</td>
+    </tr>
+  </tbody>
+</table>

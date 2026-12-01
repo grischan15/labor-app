@@ -1,0 +1,64 @@
+{
+  "name": "Labor C",
+  "labor": "Institut fuer Fiktivdiagnostik Beispielstadt",
+  "signatur": [
+    "Institut fuer Fiktivdiagnostik"
+  ],
+  "seitenkopf_bis": 0.17,
+  "seitenfuss_ab": 0.9,
+  "bereiche": [
+    {
+      "typ": "tabelle",
+      "titel": "Ergebnisse",
+      "start_anker": "Untersuchung",
+      "start_anker_x": 0.0672,
+      "spalten": [
+        {
+          "rolle": "parameter",
+          "x0": 0.0504,
+          "x1": 0.4905
+        },
+        {
+          "rolle": "wert",
+          "x0": 0.4905,
+          "x1": 0.5745
+        },
+        {
+          "rolle": "flag",
+          "x0": 0.5745,
+          "x1": 0.6148
+        },
+        {
+          "rolle": "einheit",
+          "x0": 0.6148,
+          "x1": 0.7257
+        },
+        {
+          "rolle": "referenz",
+          "x0": 0.7257,
+          "x1": 0.9407
+        }
+      ],
+      "ende_anker": [
+        "Dieser Befund wurde"
+      ],
+      "x0": 0.0,
+      "x1": 1.0,
+      "bis_ende": false,
+      "ab_anfang": false
+    }
+  ],
+  "ausschluesse": [],
+  "felder": [
+    {
+      "rolle": "probendatum",
+      "anker": "Entnahme"
+    },
+    {
+      "rolle": "geburtsdatum",
+      "anker": "Geb.-Datum"
+    }
+  ],
+  "fussnoten_marker": true,
+  "einmalig": false
+}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block titel %}Kundenordner einrichten – {{ MARKE.app_name }}{% endblock %}
+{% block hilfe_anker %}bestehende-kundenordner{% endblock %}
+{% block inhalt %}
+{% if weg %}
+<h1>Kundenordner einrichten</h1>
+<section class="karte">
+  <p><strong>Diesen Ordner gibt es nicht mehr.</strong> <a href="/">Zurück zur Kundenliste.</a></p>
+  {% if nach_post %}<p class="klein">Vielleicht wurde er umbenannt, gelöscht oder gehört inzwischen schon einem Kunden. Es wurde nichts angelegt.</p>{% endif %}
+</section>
+{% elif fertig %}
+<h1>Fertig</h1>
+<section class="karte">
+  <p>Der Kunde <strong>{{ kunde.kunden_id }}</strong> ist eingerichtet und mit seinem Kundenordner verbunden.</p>
+  {% for w in warnungen %}<p class="hinweis fehler" role="alert">{{ w }}</p>{% endfor %}
+  <p>In deinem Cowork-Projekt ist der Kunde ab jetzt unter seinem Kürzel da.</p>
+  <p class="klein"><strong>Warum:</strong> Dein Cowork-Projekt sieht den ganzen Ordner <code>Claude_Arbeit</code>. Darin hat jeder Kunde einen Ordner mit seinem Kürzel, nie mit seinem Namen.</p>
+  <div class="aktionen">
+    <a class="knopf zweitrangig-link" href="/kunden/{{ kunde.kunden_id }}">Zum Kunden</a>
+  </div>
+</section>
+{% else %}
+{% set feld_hier = {1: ["vorname", "nachname"], 2: ["geburtsdatum", "geschlecht"], 3: ["buchstaben"], 4: ["ordner_anlegen"], 5: []}[schritt] %}
+<h1>Kundenordner einrichten</h1>
+<p>Ordner im Kundenarchiv: <code class="pfad">{{ ordner.name }}</code></p>
+<p class="assistent-fortschritt" aria-live="polite"><strong>Schritt {{ schritt }} von {{ schritte }}</strong> · {{ titel }}</p>
+
+<dialog data-pflichtfenster="archiv-{{ schritt }}" class="wz-dialog pflichtfenster" aria-labelledby="pf-titel-{{ schritt }}">
+  <p class="wz-dialog-titel" id="pf-titel-{{ schritt }}">Was du tust</p>
+  <p>{{ hinweis[0] }}</p>
+  <p class="wz-dialog-titel">Warum</p>
+  <p>{{ hinweis[1] }}</p>
+  <label class="pflichtfenster-haken"><input type="checkbox" data-pflichtfenster-aus> Hinweise dauerhaft ausblenden</label>
+  <p class="klein">Dann öffnen sich diese Fenster „Was du tust / Warum“ nicht mehr von selbst. Zurückholen: Hilfe → Hinweise.</p>
+  <p><button type="button" data-pflichtfenster-ok>Verstanden</button></p>
+</dialog>
+
+<section class="karte assistent">
+  <form method="post" action="/archiv/einrichten/{{ ordner.token }}" class="assistent-formular">
+    <input type="hidden" name="schritt" value="{{ schritt }}">
+    {% for f in ["vorname", "nachname", "geburtsdatum", "geschlecht", "buchstaben", "ordner_anlegen"] %}
+      {% if f not in feld_hier %}<input type="hidden" name="{{ f }}" value="{{ d[f] }}">{% endif %}
+    {% endfor %}
+
+    {% if schritt == 1 %}
+    <p class="klein">Vorschlag aus dem Ordnernamen. Prüfe ihn und korrigiere ihn, wenn nötig.</p>
+    <div class="formular">
+      <label>Vorname <input name="vorname" id="as-vorname" autocomplete="off" value="{{ d.vorname }}"></label>
+      <label>Nachname <input name="nachname" id="as-nachname" autocomplete="off" value="{{ d.nachname }}"></label>
+    </div>
+    <p><button type="button" class="zweitrangig" onclick="var a=document.getElementById('as-vorname'),b=document.getElementById('as-nachname'),t=a.value;a.value=b.value;b.value=t">Vertauschen</button></p>
+
+    {% elif schritt == 2 %}
+    <div class="formular">
+      <label>Geburtsdatum <input name="geburtsdatum" type="date" value="{{ d.geburtsdatum }}"></label>
+      <label>Geschlecht
+        <select name="geschlecht">
+          <option value="" {% if not d.geschlecht %}selected{% endif %}>bitte wählen</option>
+          {% for wert, text in (("w", "weiblich"), ("m", "männlich"), ("d", "divers")) %}
+          <option value="{{ wert }}" {% if d.geschlecht == wert %}selected{% endif %}>{{ text }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    {% elif schritt == 3 %}
+    <label for="as-buchstaben">Kürzel (drei Buchstaben)</label>
+    <p class="kuerzel-zeile"><span class="kuerzel-fest">{{ monat }}</span><input id="as-buchstaben" name="buchstaben" maxlength="3" autocomplete="off" class="kuerzel-feld" value="{{ d.buchstaben }}"></p>
+    {% if vorschau %}<p>Die ID wird: <strong>{{ vorschau }}</strong>{% if vorschau != monat ~ d.buchstaben %} <span class="klein">(das Kürzel gibt es schon, darum hängt die App eine Zahl an)</span>{% endif %}</p>{% endif %}
+    <p class="klein">Änderst du die Buchstaben, zeigt dir der nächste Schritt die fertige ID.</p>
+
+    {% elif schritt == 4 %}
+    {% if vorschau %}<p>Die ID wird: <strong>{{ vorschau }}</strong></p>{% endif %}
+    {% if fehlende %}
+    <p>Diese Ordner aus deinem Muster fehlen im Kundenordner:</p>
+    <ul class="ordnerliste">{% for o in fehlende %}<li><div><code>{{ o }}</code></div></li>{% endfor %}</ul>
+    <p class="klein">Die App legt nur leere Ordner an. Dateien aus dem Muster kopiert sie nicht.</p>
+    {% else %}
+    <p>Alle Ordner sind da.</p>
+    {% endif %}
+
+    {% else %}
+    <dl class="zusammenfassung">
+      <dt>Name</dt><dd>{{ d.vorname }} {{ d.nachname }}</dd>
+      <dt>Geburtsdatum</dt><dd>{{ geburtsdatum_text }}</dd>
+      <dt>Geschlecht</dt><dd>{{ geschlecht_text }}</dd>
+      <dt>ID</dt><dd><strong>{{ vorschau }}</strong></dd>
+      <dt>Fehlende Ordner</dt><dd>{% if not fehlende %}keine{% elif d.ordner_anlegen == "ja" %}werden leer angelegt: {{ fehlende | join(", ") }}{% else %}werden nicht angelegt{% endif %}</dd>
+    </dl>
+    {% for w in warnungen %}<p class="hinweis fehler">{{ w }}</p>{% endfor %}
+    {% endif %}
+
+    <div class="aktionen">
+      {% if schritt == 4 and fehlende %}
+      <button type="submit" name="ordner_anlegen" value="ja">Fehlende Ordner anlegen</button>
+      <button type="submit" name="ordner_anlegen" value="nein" class="zweitrangig">Nicht anlegen</button>
+      {% elif schritt == 5 %}
+      <button type="submit" name="aktion" value="einrichten">Einrichten</button>
+      {% else %}
+      <button type="submit" name="aktion" value="weiter">Weiter</button>
+      {% endif %}
+      {% if schritt > 1 %}<button type="submit" name="aktion" value="zurueck" class="zweitrangig">Zurück</button>{% endif %}
+      <button type="button" class="textknopf" data-pflichtfenster-zeigen="archiv-{{ schritt }}">Hinweis anzeigen</button>
+      <a href="/">Abbrechen</a>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
+{% block skripte %}<script src="/static/pflichtfenster.js{{ V }}"></script>{% endblock %}

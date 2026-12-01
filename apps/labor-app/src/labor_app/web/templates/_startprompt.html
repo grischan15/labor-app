@@ -1,0 +1,7 @@
+{# The start prompt for an evaluation in the one Cowork project for all customers. Single source for the
+   customer page (customer id filled in) and the help page ("<Kürzel>"). #}
+{% macro startprompt(k) -%}
+Werte bitte den neuesten Laborbericht von {{ k }} aus (Ordner {{ k }}\anonym\, .md oder .pdf).
+Halte dich an die Projektanweisung und die CLAUDE.md-Dateien. Vergleiche mit älteren Berichten desselben Kürzels.
+Lege die Auswertung in {{ k }}\berichte\ ab und sag mir kurz die wichtigsten Auffälligkeiten.
+{%- endmacro %}

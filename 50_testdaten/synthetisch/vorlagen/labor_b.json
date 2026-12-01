@@ -1,0 +1,64 @@
+{
+  "name": "Labor B",
+  "labor": "Praxislabor Suedhang",
+  "signatur": [
+    "Praxislabor Suedhang"
+  ],
+  "seitenkopf_bis": 0.05,
+  "seitenfuss_ab": 0.9,
+  "bereiche": [
+    {
+      "typ": "tabelle",
+      "titel": "Ergebnisse",
+      "start_anker": "LANR",
+      "start_anker_x": 0.084,
+      "ende_anker": [
+        "wird als Fremdleistung"
+      ],
+      "spalten": [
+        {
+          "rolle": "parameter",
+          "x0": 0.0672,
+          "x1": 0.383
+        },
+        {
+          "rolle": "ignorieren",
+          "x0": 0.383,
+          "x1": 0.4704
+        },
+        {
+          "rolle": "flag",
+          "x0": 0.4704,
+          "x1": 0.4972
+        },
+        {
+          "rolle": "wert",
+          "x0": 0.4972,
+          "x1": 0.6417
+        },
+        {
+          "rolle": "referenz",
+          "x0": 0.6417,
+          "x1": 0.8097
+        },
+        {
+          "rolle": "vorwert",
+          "x0": 0.8097,
+          "x1": 0.9407
+        }
+      ]
+    }
+  ],
+  "felder": [
+    {
+      "rolle": "probendatum",
+      "anker": "Probenahme"
+    },
+    {
+      "rolle": "geburtsdatum",
+      "anker": "Geburtsdatum"
+    }
+  ],
+  "fussnoten_marker": false,
+  "einmalig": false
+}

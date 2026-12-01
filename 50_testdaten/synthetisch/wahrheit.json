@@ -1,0 +1,908 @@
+{
+  "labor_a_basis": {
+    "kunde": {
+      "vorname": "Erika",
+      "nachname": "Musterfrau",
+      "geburtsdatum": "1981-08-12",
+      "geschlecht": "w"
+    },
+    "labor": "Laborgemeinschaft Nordstadt",
+    "vorlage": "Labor A Basis",
+    "probendatum": "2025-03-14",
+    "zeilen": [
+      {
+        "parameter": "Haemoglobin",
+        "wert": "13.1",
+        "einheit": "g/dl",
+        "referenz": "12.0 - 16.0",
+        "flag": ""
+      },
+      {
+        "parameter": "Leukozyten",
+        "wert": "11.2",
+        "einheit": "G/l",
+        "referenz": "4.0 - 10.0",
+        "flag": "H"
+      },
+      {
+        "parameter": "Ferritin",
+        "wert": "18",
+        "einheit": "µg/l",
+        "referenz": "30 - 300",
+        "flag": "L"
+      },
+      {
+        "parameter": "Glucose",
+        "wert": "92",
+        "einheit": "mg/dl",
+        "referenz": "70 - 100",
+        "flag": ""
+      },
+      {
+        "parameter": "TSH",
+        "wert": "2.10",
+        "einheit": "mU/l",
+        "referenz": "0.27 - 4.20",
+        "flag": ""
+      }
+    ],
+    "kommentare": [
+      "Hinweis: Ferritin unter Referenz, Kontrolle in 8 Wochen empfohlen."
+    ],
+    "beurteilung": [],
+    "pii": [
+      "Erika",
+      "Musterfrau",
+      "MUSTERFRAU",
+      "12.08.1981",
+      "Fiktivweg 7",
+      "54321 Musterdorf",
+      "A-77881234",
+      "Z987654321",
+      "Paula Probe",
+      "Ute Erfunden",
+      "Hans Fiktiv"
+    ]
+  },
+  "labor_a_gross": {
+    "kunde": {
+      "vorname": "Erika",
+      "nachname": "Musterfrau",
+      "geburtsdatum": "1981-08-12",
+      "geschlecht": "w"
+    },
+    "labor": "Laborgemeinschaft Nordstadt",
+    "vorlage": "Labor A Gross",
+    "probendatum": "2025-03-14",
+    "zeilen": [
+      {
+        "parameter": "Haemoglobin",
+        "wert": "13.1",
+        "einheit": "g/dl",
+        "referenz": "12.0 - 16.0",
+        "flag": ""
+      },
+      {
+        "parameter": "Leukozyten",
+        "wert": "11.2",
+        "einheit": "G/l",
+        "referenz": "4.0 - 10.0",
+        "flag": "H"
+      },
+      {
+        "parameter": "Ferritin",
+        "wert": "18",
+        "einheit": "µg/l",
+        "referenz": "30 - 300",
+        "flag": "L"
+      },
+      {
+        "parameter": "Glucose",
+        "wert": "92",
+        "einheit": "mg/dl",
+        "referenz": "70 - 100",
+        "flag": ""
+      },
+      {
+        "parameter": "TSH",
+        "wert": "2.10",
+        "einheit": "mU/l",
+        "referenz": "0.27 - 4.20",
+        "flag": ""
+      },
+      {
+        "parameter": "Cholesterin",
+        "wert": "232",
+        "einheit": "mg/dl",
+        "referenz": "< 200",
+        "flag": "H"
+      },
+      {
+        "parameter": "HDL-Cholesterin",
+        "wert": "58",
+        "einheit": "mg/dl",
+        "referenz": "> 40",
+        "flag": ""
+      },
+      {
+        "parameter": "Vitamin B12",
+        "wert": "412",
+        "einheit": "pg/ml",
+        "referenz": "197 - 771",
+        "flag": ""
+      },
+      {
+        "parameter": "Folsaeure",
+        "wert": "9.8",
+        "einheit": "ng/ml",
+        "referenz": "> 3.9",
+        "flag": ""
+      },
+      {
+        "parameter": "Kreatinin",
+        "wert": "0.91",
+        "einheit": "mg/dl",
+        "referenz": "0.50 - 1.10",
+        "flag": ""
+      },
+      {
+        "parameter": "Natrium",
+        "wert": "139",
+        "einheit": "mmol/l",
+        "referenz": "136 - 145",
+        "flag": ""
+      },
+      {
+        "parameter": "Kalium",
+        "wert": "4.4",
+        "einheit": "mmol/l",
+        "referenz": "3.5 - 5.1",
+        "flag": ""
+      },
+      {
+        "parameter": "Vitamin D (25-OH)",
+        "wert": "21",
+        "einheit": "ng/ml",
+        "referenz": "30 - 100",
+        "flag": "L"
+      }
+    ],
+    "kommentare": [
+      "Hinweis: Ferritin unter Referenz, Kontrolle in 8 Wochen empfohlen.",
+      "Wiederholung am 01.06.2025 empfohlen."
+    ],
+    "beurteilung": [
+      "Eisenspeicher erniedrigt bei normalem Haemoglobin.",
+      "Vitamin D unter dem Zielbereich, Supplementierung erwaegen."
+    ],
+    "pii": [
+      "Erika",
+      "Musterfrau",
+      "MUSTERFRAU",
+      "12.08.1981",
+      "Fiktivweg 7",
+      "54321 Musterdorf",
+      "A-77881234",
+      "Z987654321",
+      "Paula Probe",
+      "Ute Erfunden",
+      "Hans Fiktiv"
+    ]
+  },
+  "labor_b": {
+    "kunde": {
+      "vorname": "Max",
+      "nachname": "Testmann",
+      "geburtsdatum": "1975-02-03",
+      "geschlecht": "m"
+    },
+    "labor": "Praxislabor Suedhang",
+    "vorlage": "Labor B",
+    "probendatum": "2025-10-20",
+    "zeilen": [
+      {
+        "parameter": "Leukozyten",
+        "wert": "8.0",
+        "einheit": "Tsnd/µl",
+        "referenz": "3.8 - 10.8",
+        "flag": ""
+      },
+      {
+        "parameter": "Erythrozyten",
+        "wert": "4.87",
+        "einheit": "Mio./µl",
+        "referenz": "4.4 - 5.6",
+        "flag": ""
+      },
+      {
+        "parameter": "MCHC",
+        "wert": "35.5",
+        "einheit": "g/dl",
+        "referenz": "32 - 35",
+        "flag": "H"
+      },
+      {
+        "parameter": "Lymphozyten",
+        "wert": "17.2",
+        "einheit": "%",
+        "referenz": "19 - 46",
+        "flag": "L"
+      },
+      {
+        "parameter": "Glucose",
+        "wert": "112",
+        "einheit": "mg/dl",
+        "referenz": "74 - 100",
+        "flag": "H"
+      },
+      {
+        "parameter": "Natrium",
+        "wert": "142",
+        "einheit": "mmol/l",
+        "referenz": "136 - 147",
+        "flag": ""
+      }
+    ],
+    "kommentare": [
+      "Serum leicht haemolytisch. Analyse moeglicherweise beeinflusst."
+    ],
+    "beurteilung": [],
+    "pii": [
+      "Max",
+      "Testmann",
+      "TESTMANN",
+      "03.02.1975",
+      "076000111",
+      "Karl Ausgedacht",
+      "Erfundene Strasse 9",
+      "Erna Beispiel",
+      "123456789"
+    ]
+  },
+  "labor_c": {
+    "kunde": {
+      "vorname": "Lena",
+      "nachname": "Hartberg",
+      "geburtsdatum": "1990-05-27",
+      "geschlecht": "w"
+    },
+    "labor": "Institut fuer Fiktivdiagnostik Beispielstadt",
+    "vorlage": "Labor C",
+    "probendatum": "2026-10-13",
+    "zeilen": [
+      {
+        "parameter": "Ferritin (CLIA)",
+        "wert": "18",
+        "einheit": "µg/l",
+        "referenz": "22.9 - 53.3",
+        "flag": "L"
+      },
+      {
+        "parameter": "Transferrinsaettigung (Photometrie)",
+        "wert": "31",
+        "einheit": "%",
+        "referenz": "20 - 45",
+        "flag": ""
+      },
+      {
+        "parameter": "25-OH-Vitamin D (CLIA)",
+        "wert": "21",
+        "einheit": "ng/ml",
+        "referenz": "30 - 100",
+        "flag": "L"
+      },
+      {
+        "parameter": "Holotranscobalamin (ECLIA)",
+        "wert": "-folgt-",
+        "einheit": "pmol/l",
+        "referenz": "> 2.5",
+        "flag": ""
+      },
+      {
+        "parameter": "TSH (CLIA)",
+        "wert": "2.10",
+        "einheit": "mU/l",
+        "referenz": "0.27 - 4.20",
+        "flag": ""
+      },
+      {
+        "parameter": "fT4 (CLIA)",
+        "wert": "1.2",
+        "einheit": "ng/dl",
+        "referenz": "0.93 - 1.70",
+        "flag": ""
+      }
+    ],
+    "kommentare": [
+      {
+        "parameter": "Ferritin (CLIA)",
+        "hinweis": "Speichereisen erniedrigt. Kontrolle in 8 Wochen empfohlen, ggf. Eisenzufuhr und Ursachen pruefen."
+      },
+      {
+        "parameter": "Transferrinsaettigung (Photometrie)",
+        "hinweis": "Im Normbereich."
+      },
+      {
+        "parameter": "25-OH-Vitamin D (CLIA)",
+        "hinweis": "Unterhalb des Zielbereichs. Saisonale Schwankung moeglich (Herbstprobe). Siehe Beurteilung der behandelnden Praxis."
+      },
+      {
+        "parameter": "Holotranscobalamin (ECLIA)",
+        "hinweis": "Ergebnis wird nachgereicht."
+      },
+      {
+        "parameter": "TSH (CLIA)",
+        "hinweis": "Euthyreote Stoffwechsellage. Kein Hinweis auf eine Funktionsstoerung."
+      },
+      {
+        "parameter": "fT4 (CLIA)",
+        "hinweis": "Unauffaellig."
+      }
+    ],
+    "gruppen": [
+      "Eisenstoffwechsel",
+      "Vitamine",
+      "Schilddruese"
+    ],
+    "pii": [
+      "Lena",
+      "Hartberg",
+      "HARTBERG",
+      "27.05.1990",
+      "Beispielgasse 4",
+      "65432 Fiktivhausen",
+      "K-2026-55123",
+      "Erika Erfunden"
+    ]
+  },
+  "labor_d": {
+    "kunde": {
+      "vorname": "Paula",
+      "nachname": "Wendland",
+      "geburtsdatum": "1968-11-04",
+      "geschlecht": "w"
+    },
+    "labor": "Beispiellabor Darmanalytik",
+    "vorlage": "Labor D",
+    "probendatum": "2026-10-02",
+    "zeilen": [
+      {
+        "parameter": "Shannon-Index",
+        "wert": "3.4",
+        "einheit": "Index",
+        "referenz": "3.0 - 4.5",
+        "flag": ""
+      },
+      {
+        "parameter": "Simpson-Index",
+        "wert": "0.88",
+        "einheit": "Index",
+        "referenz": "0.85 - 0.95",
+        "flag": ""
+      },
+      {
+        "parameter": "Artenreichtum",
+        "wert": "212",
+        "einheit": "Taxa",
+        "referenz": "180 - 320",
+        "flag": ""
+      },
+      {
+        "parameter": "Firmicutes",
+        "wert": "52",
+        "einheit": "%",
+        "referenz": "40 - 60",
+        "flag": ""
+      },
+      {
+        "parameter": "Bacteroidetes",
+        "wert": "38",
+        "einheit": "%",
+        "referenz": "30 - 50",
+        "flag": ""
+      },
+      {
+        "parameter": "Faecalibacterium prausnitzii",
+        "wert": "11.2",
+        "einheit": "%",
+        "referenz": "8 - 15",
+        "flag": ""
+      },
+      {
+        "parameter": "Akkermansia muciniphila",
+        "wert": "0.4",
+        "einheit": "%",
+        "referenz": "1 - 5",
+        "flag": ""
+      },
+      {
+        "parameter": "Bifidobacterium",
+        "wert": "4.1",
+        "einheit": "%",
+        "referenz": "2 - 8",
+        "flag": ""
+      },
+      {
+        "parameter": "Lactobacillus",
+        "wert": "0.9",
+        "einheit": "%",
+        "referenz": "0.5 - 3",
+        "flag": ""
+      },
+      {
+        "parameter": "Escherichia coli",
+        "wert": "7.5",
+        "einheit": "log KbE/g",
+        "referenz": "6 - 9",
+        "flag": ""
+      },
+      {
+        "parameter": "Calprotectin",
+        "wert": "38",
+        "einheit": "mg/kg",
+        "referenz": "0 - 50",
+        "flag": ""
+      },
+      {
+        "parameter": "Lactoferrin",
+        "wert": "2.1",
+        "einheit": "µg/g",
+        "referenz": "0 - 7",
+        "flag": ""
+      },
+      {
+        "parameter": "Alpha-1-Antitrypsin",
+        "wert": "0.4",
+        "einheit": "mg/g",
+        "referenz": "0 - 0.6",
+        "flag": ""
+      },
+      {
+        "parameter": "Eosinophiles Protein X",
+        "wert": "0.9",
+        "einheit": "µg/g",
+        "referenz": "0 - 2.3",
+        "flag": ""
+      },
+      {
+        "parameter": "Zonulin",
+        "wert": "62",
+        "einheit": "ng/ml",
+        "referenz": "0 - 107",
+        "flag": ""
+      },
+      {
+        "parameter": "Pankreas-Elastase",
+        "wert": "412",
+        "einheit": "µg/g",
+        "referenz": "200 - 800",
+        "flag": ""
+      },
+      {
+        "parameter": "Chymotrypsin",
+        "wert": "9.8",
+        "einheit": "U/g",
+        "referenz": "6 - 20",
+        "flag": ""
+      },
+      {
+        "parameter": "Gallensaeuren",
+        "wert": "1.8",
+        "einheit": "µmol/g",
+        "referenz": "0.5 - 3.0",
+        "flag": ""
+      },
+      {
+        "parameter": "Fett gesamt",
+        "wert": "4.2",
+        "einheit": "g/100g",
+        "referenz": "0 - 6",
+        "flag": ""
+      },
+      {
+        "parameter": "Stuhl-pH",
+        "wert": "6.4",
+        "einheit": "pH",
+        "referenz": "5.8 - 7.0",
+        "flag": ""
+      },
+      {
+        "parameter": "Butyrat",
+        "wert": "14.6",
+        "einheit": "mmol/kg",
+        "referenz": "11 - 24",
+        "flag": ""
+      },
+      {
+        "parameter": "Propionat",
+        "wert": "17.2",
+        "einheit": "mmol/kg",
+        "referenz": "10 - 26",
+        "flag": ""
+      },
+      {
+        "parameter": "Acetat",
+        "wert": "41.0",
+        "einheit": "mmol/kg",
+        "referenz": "35 - 70",
+        "flag": ""
+      },
+      {
+        "parameter": "Valeriansaeure",
+        "wert": "1.9",
+        "einheit": "mmol/kg",
+        "referenz": "0.5 - 3",
+        "flag": ""
+      },
+      {
+        "parameter": "Gesamt-SCFA",
+        "wert": "74.7",
+        "einheit": "mmol/kg",
+        "referenz": "60 - 110",
+        "flag": ""
+      },
+      {
+        "parameter": "Candida albicans",
+        "wert": "1.2",
+        "einheit": "log KbE/g",
+        "referenz": "0 - 3",
+        "flag": ""
+      },
+      {
+        "parameter": "Candida glabrata",
+        "wert": "0.0",
+        "einheit": "log KbE/g",
+        "referenz": "0 - 2",
+        "flag": ""
+      },
+      {
+        "parameter": "Blastocystis",
+        "wert": "0",
+        "einheit": "Kopien",
+        "referenz": "0 - 0",
+        "flag": ""
+      },
+      {
+        "parameter": "Giardia lamblia",
+        "wert": "0",
+        "einheit": "Kopien",
+        "referenz": "0 - 0",
+        "flag": ""
+      },
+      {
+        "parameter": "Dientamoeba fragilis",
+        "wert": "0",
+        "einheit": "Kopien",
+        "referenz": "0 - 0",
+        "flag": ""
+      }
+    ],
+    "textseiten": [
+      "Dieser Bericht fasst die Ergebnisse deiner Stuhluntersuchung zusammen.",
+      "Bei 4 von 6 Markern liegt das Ergebnis im Referenzbereich.",
+      "Die Verdauungsleistung war in 8 von 10 Tests unauffaellig.",
+      "Die Referenzgruppe umfasst 280 gesunde Erwachsene.",
+      "Der naechste Termin liegt in 4 Wochen.",
+      "Weitere Hinweise folgen im Gespraech nach 4 Tagen.",
+      "Der Shannon-Index liegt bei 5.2 und damit im mittleren Bereich.",
+      "Die Probe wurde 7 Stunden nach der Entnahme aufbereitet.",
+      "Bei 7 von 8 Markern liegt das Ergebnis im Referenzbereich.",
+      "Butyrat bildende Bakterien machen 8.5 Prozent der Flora aus.",
+      "Eine Kontrolle nach 10 Wochen ist sinnvoll."
+    ],
+    "grafikseite": 14,
+    "pii": [
+      "Paula",
+      "Wendland",
+      "04.11.1968",
+      "Probeweg 12",
+      "10101 Musterhausen",
+      "D-2026-40817"
+    ]
+  },
+  "labor_e": {
+    "kunde": {
+      "vorname": "Jonas",
+      "nachname": "Fiktivberg",
+      "geburtsdatum": "1985-09-21",
+      "geschlecht": "m"
+    },
+    "labor": "Fiktivlabor Ostufer",
+    "vorlage": "Labor E",
+    "probendatum": "2026-10-05",
+    "zeilen": [
+      {
+        "parameter": "Haemoglobin",
+        "wert": "14.2",
+        "einheit": "g/dl",
+        "referenz": "13.5 - 17.5",
+        "flag": ""
+      },
+      {
+        "parameter": "Leukozyten",
+        "wert": "6.1",
+        "einheit": "G/l",
+        "referenz": "4.0 - 10.0",
+        "flag": ""
+      },
+      {
+        "parameter": "Thrombozyten",
+        "wert": "245",
+        "einheit": "G/l",
+        "referenz": "150 - 400",
+        "flag": ""
+      },
+      {
+        "parameter": "Ferritin",
+        "wert": "96",
+        "einheit": "µg/l",
+        "referenz": "30 - 400",
+        "flag": ""
+      },
+      {
+        "parameter": "Glucose",
+        "wert": "88",
+        "einheit": "mg/dl",
+        "referenz": "70 - 100",
+        "flag": ""
+      },
+      {
+        "parameter": "HbA1c",
+        "wert": "5.3",
+        "einheit": "%",
+        "referenz": "4.0 - 6.0",
+        "flag": ""
+      },
+      {
+        "parameter": "Kreatinin",
+        "wert": "0.98",
+        "einheit": "mg/dl",
+        "referenz": "0.70 - 1.20",
+        "flag": ""
+      },
+      {
+        "parameter": "Harnsaeure",
+        "wert": "6.4",
+        "einheit": "mg/dl",
+        "referenz": "3.4 - 7.0",
+        "flag": ""
+      },
+      {
+        "parameter": "Natrium",
+        "wert": "141",
+        "einheit": "mmol/l",
+        "referenz": "136 - 145",
+        "flag": ""
+      },
+      {
+        "parameter": "Kalium",
+        "wert": "4.2",
+        "einheit": "mmol/l",
+        "referenz": "3.5 - 5.1",
+        "flag": ""
+      },
+      {
+        "parameter": "Calcium",
+        "wert": "2.38",
+        "einheit": "mmol/l",
+        "referenz": "2.15 - 2.55",
+        "flag": ""
+      },
+      {
+        "parameter": "Magnesium",
+        "wert": "0.84",
+        "einheit": "mmol/l",
+        "referenz": "0.70 - 1.05",
+        "flag": ""
+      },
+      {
+        "parameter": "Zink",
+        "wert": "82",
+        "einheit": "µg/dl",
+        "referenz": "70 - 120",
+        "flag": ""
+      },
+      {
+        "parameter": "Selen",
+        "wert": "98",
+        "einheit": "µg/l",
+        "referenz": "74 - 139",
+        "flag": ""
+      },
+      {
+        "parameter": "TSH",
+        "wert": "1.85",
+        "einheit": "mU/l",
+        "referenz": "0.27 - 4.20",
+        "flag": ""
+      },
+      {
+        "parameter": "fT3",
+        "wert": "3.4",
+        "einheit": "pg/ml",
+        "referenz": "2.0 - 4.4",
+        "flag": ""
+      },
+      {
+        "parameter": "fT4",
+        "wert": "1.25",
+        "einheit": "ng/dl",
+        "referenz": "0.93 - 1.70",
+        "flag": ""
+      },
+      {
+        "parameter": "Vitamin B12",
+        "wert": "520",
+        "einheit": "pg/ml",
+        "referenz": "197 - 771",
+        "flag": ""
+      },
+      {
+        "parameter": "Vitamin D (25-OH)",
+        "wert": "34",
+        "einheit": "ng/ml",
+        "referenz": "30 - 100",
+        "flag": ""
+      }
+    ],
+    "textseiten": [
+      "Die Blutbildwerte liegen im Referenzbereich, ein Hinweis auf eine Anaemie besteht nicht.",
+      "Die Mineralstoffe sind ausgeglichen, Zink und Selen liegen im unteren Drittel des Bereichs.",
+      "Die Schilddruesenwerte sind unauffaellig."
+    ],
+    "kopfseiten": [
+      0,
+      2,
+      4
+    ],
+    "grafikseite": 2,
+    "pii": [
+      "Jonas",
+      "Fiktivberg",
+      "FIKTIVBERG",
+      "21.09.1985",
+      "E-2026-31415",
+      "Rita Ausgedacht",
+      "Probestrasse 8",
+      "44444 Nirgendwo"
+    ]
+  },
+  "labor_f": {
+    "kunde": {
+      "vorname": "Greta",
+      "nachname": "Fiktivhain",
+      "geburtsdatum": "1979-03-14",
+      "geschlecht": "w"
+    },
+    "labor": "Testlabor Ampelhausen",
+    "probendatum": "2026-10-09",
+    "zeilen": [
+      {
+        "parameter": "Ferritin",
+        "wert": "18",
+        "einheit": "µg/l",
+        "referenz": "30 - 300",
+        "flag": ""
+      },
+      {
+        "parameter": "Vitamin D (25-OH)",
+        "wert": "34",
+        "einheit": "ng/ml",
+        "referenz": "30 - 100",
+        "flag": ""
+      },
+      {
+        "parameter": "TSH",
+        "wert": "2.10",
+        "einheit": "mU/l",
+        "referenz": "0.27 - 4.20",
+        "flag": ""
+      },
+      {
+        "parameter": "Magnesium",
+        "wert": "0.84",
+        "einheit": "mmol/l",
+        "referenz": "0.70 - 1.05",
+        "flag": ""
+      },
+      {
+        "parameter": "Zink",
+        "wert": "71",
+        "einheit": "µg/dl",
+        "referenz": "70 - 120",
+        "flag": ""
+      },
+      {
+        "parameter": "Selen",
+        "wert": "61",
+        "einheit": "µg/l",
+        "referenz": "74 - 139",
+        "flag": ""
+      }
+    ],
+    "qr": [
+      0.7392,
+      0.095,
+      0.8903,
+      0.2019
+    ],
+    "pii": [
+      "Greta Fiktivhain",
+      "Greta",
+      "Fiktivhain",
+      "FIKTIVHAIN",
+      "14.03.1979",
+      "F-2026-4711;FIKTIVHAIN,Greta;14.03.1979"
+    ],
+    "arzt": "Erfunden Arztmann"
+  },
+  "labor_f_verschoben": {
+    "kunde": {
+      "vorname": "Tilda",
+      "nachname": "Erdachtmoor",
+      "geburtsdatum": "1992-07-02",
+      "geschlecht": "w"
+    },
+    "labor": "Testlabor Ampelhausen",
+    "probendatum": "2026-10-12",
+    "zeilen": [
+      {
+        "parameter": "Ferritin",
+        "wert": "18",
+        "einheit": "µg/l",
+        "referenz": "30 - 300",
+        "flag": ""
+      },
+      {
+        "parameter": "Vitamin D (25-OH)",
+        "wert": "34",
+        "einheit": "ng/ml",
+        "referenz": "30 - 100",
+        "flag": ""
+      },
+      {
+        "parameter": "TSH",
+        "wert": "2.10",
+        "einheit": "mU/l",
+        "referenz": "0.27 - 4.20",
+        "flag": ""
+      },
+      {
+        "parameter": "Magnesium",
+        "wert": "0.84",
+        "einheit": "mmol/l",
+        "referenz": "0.70 - 1.05",
+        "flag": ""
+      },
+      {
+        "parameter": "Zink",
+        "wert": "71",
+        "einheit": "µg/dl",
+        "referenz": "70 - 120",
+        "flag": ""
+      },
+      {
+        "parameter": "Selen",
+        "wert": "61",
+        "einheit": "µg/l",
+        "referenz": "74 - 139",
+        "flag": ""
+      }
+    ],
+    "qr": [
+      0.7392,
+      0.095,
+      0.8903,
+      0.2019
+    ],
+    "pii": [
+      "Tilda Erdachtmoor",
+      "Tilda",
+      "Erdachtmoor",
+      "ERDACHTMOOR",
+      "02.07.1992",
+      "F-2026-5822;ERDACHTMOOR,Tilda;02.07.1992"
+    ],
+    "arzt": "Erfunden Arztmann"
+  }
+}

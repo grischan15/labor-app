@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titel %}Hilfe – {{ MARKE.app_name }}{% endblock %}
+{% block hilfe_anker %}ablauf{% endblock %}
+{% block inhalt %}
+<h1>Hilfe</h1>
+<nav class="hilfe-verzeichnis" aria-label="Inhalt der Hilfe">
+  <ol>
+    {% for a in anker %}<li><a href="#{{ a }}">{{ titel_je_anker[a] }}</a></li>
+    {% endfor %}
+  </ol>
+</nav>
+{% for a in anker %}
+<section class="hilfe-abschnitt" id="{{ a }}">
+  <h2>{{ titel_je_anker[a] }}</h2>
+  {% include "hilfe/" ~ a ~ ".html" %}
+</section>
+{% endfor %}
+{% endblock %}
+{% block skripte %}<script src="/static/hilfe.js{{ V }}"></script>{% endblock %}

@@ -1,0 +1,125 @@
+{
+  "name": "Labor E",
+  "labor": "Fiktivlabor Ostufer",
+  "signatur": [
+    "Fiktivlabor Ostufer"
+  ],
+  "seitenkopf_bis": 0.0,
+  "seitenfuss_ab": 0.92,
+  "kopfzonen": [
+    {
+      "anker": "Patient",
+      "anker_y": 0.1212,
+      "bis": 0.18,
+      "seiten": "erste"
+    },
+    {
+      "anker": "Patient",
+      "anker_y": 0.0678,
+      "bis": 0.095,
+      "seiten": "folge"
+    }
+  ],
+  "bereiche": [
+    {
+      "typ": "tabelle",
+      "start_anker": "Untersuchung",
+      "start_anker_x": 0.084,
+      "spalten": [
+        {
+          "rolle": "parameter",
+          "x0": 0.0672,
+          "x1": 0.3729
+        },
+        {
+          "rolle": "wert",
+          "x0": 0.3729,
+          "x1": 0.5073
+        },
+        {
+          "rolle": "einheit",
+          "x0": 0.5073,
+          "x1": 0.6249
+        },
+        {
+          "rolle": "referenz",
+          "x0": 0.6249,
+          "x1": 0.9407
+        }
+      ],
+      "x0": 0.0,
+      "x1": 1.0,
+      "bis_ende": false,
+      "ab_anfang": false,
+      "titel": "Ergebnisse",
+      "ende_anker": [
+        "Abbildung 1"
+      ],
+      "nach_vorherigem": false
+    },
+    {
+      "typ": "tabelle",
+      "start_anker": "Untersuchung",
+      "start_anker_x": 0.084,
+      "spalten": [
+        {
+          "rolle": "parameter",
+          "x0": 0.0672,
+          "x1": 0.3729
+        },
+        {
+          "rolle": "wert",
+          "x0": 0.3729,
+          "x1": 0.5073
+        },
+        {
+          "rolle": "einheit",
+          "x0": 0.5073,
+          "x1": 0.6249
+        },
+        {
+          "rolle": "referenz",
+          "x0": 0.6249,
+          "x1": 0.9407
+        }
+      ],
+      "x0": 0.0,
+      "x1": 1.0,
+      "bis_ende": false,
+      "ab_anfang": false,
+      "titel": "Ergebnisse Teil 2",
+      "ende_anker": [
+        "Befundinterpretation"
+      ],
+      "nach_vorherigem": true
+    },
+    {
+      "typ": "text",
+      "titel": "Befundinterpretation",
+      "start_anker": "Befundinterpretation",
+      "start_anker_x": 0.084,
+      "spalten": [],
+      "ende_anker": [
+        "Produktempfehlungen"
+      ],
+      "x0": 0.0,
+      "x1": 1.0,
+      "bis_ende": false,
+      "ab_anfang": false,
+      "nach_vorherigem": false
+    }
+  ],
+  "ausschluesse": [],
+  "felder": [
+    {
+      "rolle": "probendatum",
+      "anker": "Entnahme"
+    },
+    {
+      "rolle": "geburtsdatum",
+      "anker": "geb."
+    }
+  ],
+  "fussnoten_marker": false,
+  "einmalig": false
+}

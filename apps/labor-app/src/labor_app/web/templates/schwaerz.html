@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block hilfe_anker %}tabelle-oder-pdf{% endblock %}
+{% block titel %}Schwärzen anlernen – {{ MARKE.app_name }}{% endblock %}
+{% block inhalt %}
+<style>
+  /* Redaction wizard: sticky task box (steps 2 and 3), tap window, result pages with cards beside the image. */
+  .sw-aufgabe-haftend { position: sticky; top: 76px; z-index: 12; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+  .sw-aufgabe .sw-aktionen { margin: 0.5rem 0; }
+  .sw-fortschritt { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+  /* step 3: one row per field, the tick on the right confirms it */
+  .sw-feld-liste { margin: 0.5rem 0; font-size: 0.85rem; }
+  .sw-feld-zeile { display: grid; grid-template-columns: minmax(7rem, auto) minmax(0, 1fr) auto auto; gap: 0.6rem; align-items: center;
+    padding: 0.25rem 0.4rem; border-top: 1px solid var(--linie); }
+  .sw-feld-zeile--aktiv { background: var(--flaeche); outline: 2px solid var(--akzent); outline-offset: -2px; }
+  .sw-root button.sw-feld-name { min-height: 2rem; padding: 0; background: transparent; color: var(--text); font-size: 0.85rem; font-weight: 600; justify-content: flex-start; }
+  .sw-feld-frei { font-weight: 400; color: var(--leise); }
+  .sw-feld-wert { font-weight: 600; overflow-wrap: anywhere; }
+  .sw-feld-stand { font-size: 0.8rem; color: var(--warn); white-space: nowrap; }
+  .sw-feld-stand--ok { color: var(--akzent); }
+  .sw-feld-stand--warn { color: var(--fehler); font-weight: 600; }
+  .sw-feld-rechts { display: inline-flex; gap: 0.5rem; align-items: center; }
+  .sw-root button.sw-feld-link { min-height: 2rem; min-width: 0; padding: 0; background: transparent; color: var(--akzent); font-size: 0.8rem; text-decoration: underline; }
+  .sw-root button.sw-feld-haken { box-sizing: border-box; width: 2.2rem; height: 2.2rem; min-width: 0; min-height: 0; padding: 0; justify-content: center;
+    background: var(--grund); color: var(--akzent); border: 2px solid var(--akzent); font-size: 1.1rem; }
+  .sw-root button.sw-feld-haken--ok { background: var(--akzent); color: var(--akzent-text); }
+  .sw-feld-summe { margin: 0.4rem 0 0; font-size: 0.8rem; color: var(--leise); }
+  .sw-fortschritt button, .sw-aufgabe .sw-aktionen button[aria-current] { background: var(--flaeche); color: var(--text); border: 1px solid var(--linie); }
+  .sw-fortschritt button[aria-current="true"], .sw-aufgabe .sw-aktionen button[aria-current="true"] { border: 3px solid var(--akzent); font-weight: 600; }
+  .sw-fortschritt button.sw-feld-warn { border-color: var(--fehler); color: var(--fehler); }
+  .sw-ziel { position: absolute; z-index: 4; pointer-events: none; border: 3px dashed var(--fehler); }
+  .sw-ziel-text { color: var(--fehler); font-weight: 600; }
+  /* name / birth date still readable (step 2): dashed frame with its word, list with one-tap boxes beside the page */
+  .sw-fund > span { position: absolute; left: -3px; bottom: 100%; padding: 0 0.35rem; font-size: 0.75rem; line-height: 1.4;
+    background: var(--fehler); color: var(--flaeche); white-space: nowrap; }
+  .sw-fund-liste { margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--linie); border-left: 6px solid var(--fehler); background: var(--flaeche); }
+  .sw-fund-liste .sw-aktionen { margin: 0.25rem 0; }
+  .sw-fund-text { font-weight: 600; }
+  .sw-pruefung { margin: 0.75rem 0; padding: 0.75rem 1rem; border: 1px solid var(--linie); border-left: 8px solid var(--warn); border-radius: var(--radius); }
+  .sw-pruefung-stopp { border: 2px solid var(--fehler); border-left-width: 8px; }
+  .sw-etikett { margin: 0; font-size: 0.85rem; font-weight: 700; }
+  .sw-pruefung-stopp .sw-etikett { color: var(--fehler); }
+  .sw-pruefung-entscheiden .sw-etikett { color: var(--warn); }
+  .sw-ok, .sw-notiz { padding: 0.4rem 0.75rem; background: var(--ok-grund); border-radius: var(--radius); }
+  .sw-textliste-box > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+  .sw-ergebnis-raster { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .sw-ergebnis-raster > h3 { grid-column: 1 / -1; }
+  .sw-ergebnis-raster .sw-seite { margin: 0; }
+  .sw-ergebnis .sw-seite > img { margin: 0; max-width: none; }
+  @media (max-width: 900px) { .sw-ergebnis-raster { grid-template-columns: minmax(0, 1fr); } }
+  .sw-angaben { padding: 1rem; border: 1px solid var(--linie); background: var(--flaeche); }
+  .sw-info > ul { margin: 0.25rem 0 0.75rem; }
+  /* Steps 1 and 2: page with its settings beside it; a box that stays free on a page (label missing). */
+  .seiten-zeile { margin: 1.5rem 0; }
+  .seiten-zeile .sw-seite { margin: 0; }
+  .seiten-zeile__spalte .sw-kasten-zeile { margin-top: 0; }
+  .sw-umriss { position: absolute; z-index: 2; pointer-events: none; border: 2px dashed var(--markier); }
+  /* Step 4 "Benennen": one block per field, a suggested value is marked, the server message stands at its field. */
+  .sw-feld { margin: 0 0 1.25rem; }
+  .sw-feld .sw-eingabe input { min-height: 48px; }
+  .sw-feld input.sw-vorschlag { border-style: dashed; background: var(--flaeche); }
+  .sw-vorschlag-text { margin: 0.25rem 0 0; font-style: italic; }
+  .sw-feld-fehler > .sw-warnung { margin: 0.25rem 0; }
+  .sw-benennen-fehlt { font-weight: 600; }
+  .sw-umriss__etikett { position: absolute; left: 0; top: 100%; padding: 2px 6px; background: var(--markier); color: var(--markier-text); font-size: 0.85rem; line-height: 1.3; width: max-content; max-width: min(30rem, 80vw); }
+  /* Steps 2 and 5: questions right after drawing a box, then one row per box; a box "only here" carries a word. */
+  .sw-kasten-karte { margin: 0 0 0.75rem; }
+  .sw-kasten-karte > h3 { margin: 0 0 0.5rem; }
+  .sw-kasten-karte .kasten-frage-text { font-weight: 600; }
+  .sw-kasten-karte > button { min-height: 48px; }
+  .sw-kasten-hier { position: absolute; z-index: 3; pointer-events: none; }
+  .sw-kasten.sw-kasten--vorlage { border-color: var(--warn); border-width: 3px; }
+  .sw-kasten.sw-kasten--bericht { border-color: var(--akzent); border-width: 3px; }
+  /* the line a template box recognises pages by: orange dashed frame with its word */
+  .sw-erkennung { position: absolute; z-index: 4; pointer-events: none; border: 3px dashed var(--warn); }
+  .sw-erkennung > span { position: absolute; left: -3px; top: 100%; padding: 0 0.35rem; font-size: 0.75rem; line-height: 1.4;
+    background: var(--warn); color: var(--flaeche); white-space: nowrap; }
+  .sw-kasten-fertig { flex-basis: 100%; margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--ok, var(--akzent)); }
+  .sw-weiter-ok { font-weight: 600; color: var(--akzent); }
+  /* guide inside a box card, like the flow rail: ✓ done (with the answer), ● now, ○ to come */
+  .sw-kasten-schritte { list-style: none; margin: 0 0 0.75rem; padding: 0 0 0 0.6rem; border-left: 4px solid var(--linie); display: grid; gap: 0.2rem; }
+  .sw-kasten-schritt { display: flex; gap: 0.5rem; align-items: baseline; font-size: 0.9rem; }
+  .sw-kasten-schritt__marke { flex: none; width: 1.1em; text-align: center; }
+  .sw-kasten-schritt--aktiv { font-weight: 700; color: var(--text); }
+  .sw-kasten-schritt--offen { color: var(--leise); }
+  .sw-kasten-schritt--erledigt { color: var(--akzent); }
+  /* small remove button inside a box tag ("7 · nur hier ✕"); the card keeps the big "Entfernen" */
+  .sw-root button.kasten-x-klein { pointer-events: auto; box-sizing: border-box; display: inline-flex; align-items: center;
+    justify-content: center; width: 1.3em; height: 1.3em; min-width: 0; min-height: 0; margin: 0 0 0 0.35em; padding: 0;
+    border: 1px solid var(--markier); border-radius: var(--radius); background: var(--markier); color: var(--markier-text);
+    font-size: 1em; line-height: 1; vertical-align: middle; cursor: pointer; }
+  .sw-root button.kasten-x-klein:focus-visible { outline: 2px solid var(--akzent); outline-offset: 1px; }
+  .sw-umriss__etikett { pointer-events: auto; }
+  /* step 5, suspected code: the original shows through the black spot (see-through), so nothing is hidden from view */
+  .sw-original-fenster { position: absolute; z-index: 4; overflow: hidden; pointer-events: none; }
+  .sw-original-fenster > img { position: absolute; max-width: none; opacity: 0.85; }
+  .sw-original-fenster > span { position: absolute; right: 0; bottom: 0; padding: 0 0.3rem; font-size: 0.7rem; background: var(--warn); color: var(--flaeche); }
+  .sw-kasten-zeile--vorlage { border-left: 6px solid var(--warn); }
+  .sw-kasten-zeile--bericht { border-left: 6px solid var(--akzent); }
+  .sw-kasten-hier--bericht > span { border-left: 4px solid var(--akzent) !important; }
+  .sw-kasten-hier--vorlage > span { border-left: 4px solid var(--warn) !important; }
+  .sw-kasten-hier > span { display: inline-flex; align-items: center; position: absolute; left: 0; top: 0; padding: 1px 6px; background: var(--flaeche); color: var(--text); border: 1px solid var(--linie); font-size: 0.8rem; line-height: 1.3; white-space: nowrap; }
+  /* Box "Was gilt wofür" right of the pages, scrolling along: template (every report) vs. this report only */
+  .sw-arbeit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); gap: 1.25rem; align-items: start; }
+  .sw-arbeit:has(> .sw-werkzeug[hidden]) { grid-template-columns: minmax(0, 1fr); }
+  #sw-inhalt { min-width: 0; }
+  .sw-werkzeug { position: sticky; top: calc(var(--kopf-hoehe, 76px) + var(--aufgabe-hoehe, 0px) + 0.5rem);
+    max-height: calc(100vh - var(--kopf-hoehe, 76px) - var(--aufgabe-hoehe, 0px) - 1rem); overflow-y: auto;
+    border: 1px solid var(--linie); border-radius: var(--radius); background: var(--flaeche); padding: 0.75rem 1rem; }
+  .sw-werkzeug { font-size: 0.9rem; }
+  .sw-werkzeug h2 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+  .sw-werkzeug__satz { margin: 0 0 0.5rem; font-weight: 600; font-size: 0.9rem; }
+  .sw-werkzeug .legende-bahn h3 { font-size: 0.95rem; }
+  .sw-werkzeug .legende-liste li { font-size: 0.85rem; }
+  .sw-werkzeug__kaesten, .sw-werkzeug__kaesten a { font-size: 0.9rem; }
+  .sw-vorschlag { margin: 0.25rem 0; font-size: 1.05rem; }
+  .sw-werkzeug__kaesten { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: center; }
+  .sw-werkzeug__kaesten a { display: inline-flex; align-items: center; min-height: 48px; }
+  @media (max-width: 1200px) {
+    .sw-arbeit { grid-template-columns: minmax(0, 1fr); }
+    .sw-werkzeug { position: static; max-height: none; order: -1; }
+  }
+</style>
+{% set ohne = modus is defined and modus == "ohne" %}
+{% if ablauf is defined and ablauf %}<div class="ablauf-zeile">{% include "_ablauf.html" %}<div class="ablauf-zeile__inhalt">{% endif %}
+<div id="schwaerz" class="sw-root" data-dokument="{{ dok.dokument_id }}" data-kunde="{{ kunde.kunden_id if kunde else '' }}" data-modus="{{ 'ohne' if ohne else 'vorlage' }}">
+  <div class="sw-aktionen">
+    {% if ohne %}
+    <h1>Diesen Bericht schwärzen (ohne Vorlage)</h1>
+    <p class="klein">Was passiert: Was du hier einstellst, gilt nur für diesen Bericht. Die App speichert keine Vorlage. „Weiter“ nach Schritt 3 führt auf die Prüfseite. Warum: Dieser Bericht kommt so nicht wieder, eine Vorlage dafür wäre Aufwand ohne Nutzen.</p>
+    {% else %}
+    <h1>Schwärzen anlernen</h1>
+    {% endif %}
+    <label class="sw-haken"><input type="checkbox" id="sw-tipps-aus"> Hinweise dauerhaft ausblenden</label>
+    <p class="klein">Dann öffnen sich die Fenster „Was du tust / Warum“ nicht mehr von selbst. Zurückholen: Hilfe → Hinweise.</p>
+  </div>
+  <nav id="sw-schritte" class="sw-aktionen" aria-label="Schritte"></nav>
+  <div id="sw-fehler" class="sw-fehler" role="alert" hidden></div>
+  <div class="sw-arbeit">
+    <section id="sw-inhalt" aria-busy="true"><p>Der Bericht wird geladen.</p></section>
+    <aside id="sw-werkzeug" class="sw-werkzeug" aria-label="Was gilt wofür" hidden></aside>
+  </div>
+  <footer class="sw-aktionen">
+    <button id="sw-zurueck" type="button" disabled>Zurück</button>
+    <button id="sw-weiter" type="button" disabled>Weiter</button>
+  </footer>
+  <p id="sw-weiter-grund" class="sw-ziel-text" role="status" hidden></p>
+</div>
+{% if ablauf is defined and ablauf %}</div></div>{% endif %}
+{% if kunde %}{% include "_bericht_entfernen.html" %}{% endif %}
+<noscript>Bitte aktiviere JavaScript, um das Schwärzen anzulernen.</noscript>
+{% endblock %}
+{% block skripte %}<script src="/static/fund_karten.js{{ V }}"></script><script src="/static/kasten_fragen.js{{ V }}"></script><script src="/static/legende.js{{ V }}"></script><script src="/static/schwaerz.js{{ V }}"></script>{% endblock %}

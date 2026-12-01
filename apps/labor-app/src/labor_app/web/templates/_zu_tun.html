@@ -1,0 +1,14 @@
+<section class="karte" id="zu-tun">
+  <h2>Zu tun</h2>
+  <ul class="ordnerliste">
+    <li><div><strong>{{ zu_tun.nicht_eingelesen }}</strong> noch nicht eingelesen</div></li>
+    <li><div><strong>{{ zu_tun.pruefung_offen }}</strong> Prüfung offen</div></li>
+    <li><div><strong>{{ zu_tun.ohne_word }}</strong> freigegeben, noch ohne Word</div></li>
+  </ul>
+  {% if zu_tun.naechster %}
+  <p><a class="knopf" href="{{ zu_tun.naechster }}">Nächsten bearbeiten</a></p>
+  {% endif %}
+  {% for ort, anzahl in zu_tun.fremde %}
+  <p class="klein"><strong>Hinweis:</strong> Im {{ ort }} liegen {{ anzahl }} PDF{{ 's' if anzahl != 1 else '' }}. Hier liest die App nicht. Lege den Bericht in &lt;Kunde&gt;\20_Anamnese_Labor oder lade ihn auf der Kundenseite hoch.</p>
+  {% endfor %}
+</section>

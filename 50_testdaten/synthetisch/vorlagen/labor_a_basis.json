@@ -1,0 +1,60 @@
+{
+  "name": "Labor A Basis",
+  "signatur": [
+    "Laborgemeinschaft Nordstadt",
+    "Basisprofil"
+  ],
+  "bereiche": [
+    {
+      "typ": "tabelle",
+      "titel": "Ergebnisse",
+      "start_anker": "Untersuchung",
+      "start_anker_x": 0.084,
+      "spalten": [
+        {
+          "rolle": "parameter",
+          "x0": 0.0672,
+          "x1": 0.3729
+        },
+        {
+          "rolle": "wert",
+          "x0": 0.3729,
+          "x1": 0.5073
+        },
+        {
+          "rolle": "einheit",
+          "x0": 0.5073,
+          "x1": 0.6249
+        },
+        {
+          "rolle": "referenz",
+          "x0": 0.6249,
+          "x1": 0.8097
+        },
+        {
+          "rolle": "vorwert",
+          "x0": 0.8097,
+          "x1": 0.9407
+        }
+      ],
+      "ende_anker": [
+        "Befund freigegeben"
+      ]
+    }
+  ],
+  "labor": "Laborgemeinschaft Nordstadt",
+  "seitenkopf_bis": 0.18,
+  "seitenfuss_ab": 0.9,
+  "felder": [
+    {
+      "rolle": "probendatum",
+      "anker": "Entnahme"
+    },
+    {
+      "rolle": "geburtsdatum",
+      "anker": "Geb.-Datum"
+    }
+  ],
+  "fussnoten_marker": false,
+  "einmalig": false
+}

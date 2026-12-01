@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block hilfe_anker %}anlernen{% endblock %}
+{% block titel %}Vorlagen – {{ MARKE.app_name }}{% endblock %}
+{% set ROLLEN = {"parameter": "Parameter", "wert": "Wert", "einheit": "Einheit", "referenz": "Referenz",
+                 "flag": "Markierung (+/-)", "vorwert": "Vorwert", "hinweis": "Hinweis (Text)", "ignorieren": "weglassen"} %}
+{% set SEITEN = {"erste": "Seite 1", "folge": "ab Seite 2", "alle": "alle Seiten"} %}
+{% macro prozent(x) %}{{ (x * 100) | round | int }}&nbsp;%{% endmacro %}
+{% macro zitat(t) %}„{{ t }}“{% endmacro %}
+{% macro aktionen(art, name, anzahl, kennung) %}
+<div class="vorlage-aktionen">
+  <button type="button" class="zweitrangig" data-dialog="umb-{{ kennung }}">Umbenennen</button>
+  <button type="button" class="zweitrangig" data-dialog="loe-{{ kennung }}">Löschen</button>
+</div>
+<dialog id="umb-{{ kennung }}" class="wz-dialog" aria-labelledby="umb-{{ kennung }}-titel">
+  <form method="post" action="/vorlagen/umbenennen">
+    <p class="wz-dialog-titel" id="umb-{{ kennung }}-titel">Vorlage umbenennen</p>
+    <p>Warum: Der Name ist das, was du in der Liste und im Wizard siehst. Die Berichte, die diese Vorlage benutzen,
+      ziehen mit – es geht nichts verloren.</p>
+    <input type="hidden" name="art" value="{{ art }}">
+    <input type="hidden" name="alt" value="{{ name }}">
+    <label>Neuer Name <input type="text" name="neu" value="{{ name }}" required></label>
+    <p><button type="submit">Umbenennen</button>
+      <button type="button" class="zweitrangig" data-schliessen>Abbrechen</button></p>
+  </form>
+</dialog>
+<dialog id="loe-{{ kennung }}" class="wz-dialog" aria-labelledby="loe-{{ kennung }}-titel">
+  <form method="post" action="/vorlagen/loeschen">
+    <p class="wz-dialog-titel" id="loe-{{ kennung }}-titel">Vorlage „{{ name }}“ löschen?</p>
+    <p>Warum: Eine gelöschte Vorlage wird nicht mehr zum Erkennen neuer Berichte benutzt. Sie liegt aber im Papierkorb
+      und lässt sich dort zurückholen.</p>
+    <p>Die Vorlage wird von {{ anzahl }} Bericht{{ "" if anzahl == 1 else "en" }} benutzt.
+      {% if anzahl %}Diese Berichte behalten ihre Kopie der Vorlage und bleiben unverändert.{% endif %}</p>
+    <input type="hidden" name="art" value="{{ art }}">
+    <input type="hidden" name="name" value="{{ name }}">
+    <p><button type="submit">In den Papierkorb</button>
+      <button type="button" class="zweitrangig" data-schliessen>Abbrechen</button></p>
+  </form>
+</dialog>
+{% endmacro %}
+{% block inhalt %}
+<h1>Vorlagen</h1>
+<p class="klein">Eine Vorlage beschreibt, wie die App die Berichte eines Labors liest: woran sie das Labor erkennt,
+  was weggeschnitten wird und welche Bereiche an Claude gehen. Ändern kannst du eine Vorlage über einen Bericht dieses
+  Labors – im Wizard oder in der Feinarbeit.</p>
+
+{% if not eintraege %}
+<p>Noch keine Vorlage angelernt. Lade einen Bericht hoch und wähle „Labor anlernen“.</p>
+{% endif %}
+
+{% for e in eintraege %}
+{% set v = e.vorlage %}
+<section class="karte vorlage">
+  <div class="vorlage-kopf">
+    <div class="vorlage-titel">
+      <span class="vorlage-name">{{ v.name if v else e.datei }}</span>
+      {% if v %}<span class="klein">{{ v.labor }}</span>{% endif %}
+      {% if e.fehler %}<span class="marke-warn">nicht lesbar</span>
+      {% elif e.probleme %}<span class="marke-warn">wird nicht benutzt</span>
+      {% else %}<span class="klein">{{ e.dokumente | length }} Bericht{{ "" if e.dokumente | length == 1 else "e" }}</span>{% endif %}
+    </div>
+    {% if v %}{{ aktionen("tabelle", v.name, e.dokumente | length, "t" ~ loop.index) }}{% endif %}
+  </div>
+  <details class="vorlage-details">
+  <summary>Details anzeigen</summary>
+  <p class="klein">Datei {{ e.datei }} · zuletzt geändert {{ e.geaendert }}</p>
+
+  {% if e.fehler %}
+  <p class="hinweis fehler">Die Datei ist nicht lesbar und wird nicht benutzt: {{ e.fehler }}</p>
+  {% else %}
+  {% if e.probleme %}
+  <div class="hinweis fehler">
+    <p>Diese Vorlage ist unvollständig und wird nicht benutzt:</p>
+    <ul>{% for p in e.probleme %}<li>{{ p }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <dl class="vorlage-daten">
+    <dt>Erkannt an</dt>
+    <dd>{% for s in v.signatur if s.strip() %}{{ zitat(s) }}{{ ", " if not loop.last }}{% else %}– (nur für einen Bericht){% endfor %}</dd>
+
+    <dt>Patientendaten weg</dt>
+    <dd>
+      <ul>
+        {% for k in v.kopfzonen %}
+        <li>{{ SEITEN.get(k.seiten, k.seiten) }}: alles bis {{ prozent(k.bis) }} der Seitenhöhe (Kopf erkannt an {{ zitat(k.anker) }})</li>
+        {% endfor %}
+        {% if v.seitenkopf_bis > 0 %}
+        <li>{{ "sonst" if v.kopfzonen else "alle Seiten" }}: alles über {{ prozent(v.seitenkopf_bis) }} der Seitenhöhe</li>
+        {% elif not v.kopfzonen %}
+        <li>keine Kopflinie</li>
+        {% endif %}
+        {% if v.seitenfuss_ab < 1 %}<li>alle Seiten: alles unter {{ prozent(v.seitenfuss_ab) }} der Seitenhöhe (Fußzeile)</li>{% endif %}
+      </ul>
+    </dd>
+
+    <dt>Geht an Claude</dt>
+    <dd>
+      <ol class="vorlage-bereiche">
+        {% for b in v.bereiche %}
+        <li>
+          <strong>{{ b.titel }}</strong> ({{ "Tabelle" if b.typ == "tabelle" else "Text" }})<br>
+          <span class="klein">
+            {% if b.ab_anfang %}ab Berichtsanfang{% elif b.nach_vorherigem %}direkt nach dem vorherigen Bereich{% else %}beginnt bei {{ zitat(b.start_anker) }}{% endif %}
+            ·
+            {% if b.bis_ende %}bis zum Ende des Berichts{% elif b.ende_anker %}endet vor {% for a in b.ende_anker %}{{ zitat(a) }}{{ " oder " if not loop.last }}{% endfor %}{% else %}ohne festes Ende{% endif %}
+            {% if b.x0 > 0 or b.x1 < 1 %}· nur {{ prozent(b.x0) }} bis {{ prozent(b.x1) }} der Seitenbreite{% endif %}
+          </span>
+          {% if b.spalten %}
+          <br><span class="klein">Spalten: {% for s in b.spalten %}{{ ROLLEN.get(s.rolle, s.rolle) }}{{ " · " if not loop.last }}{% endfor %}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </dd>
+
+    {% if v.ausschluesse %}
+    <dt>Ausgeschlossene Stellen</dt>
+    <dd>
+      <ul>
+        {% for a in v.ausschluesse %}
+        <li>{{ a.titel or "(ohne Titel)" }}: ab {{ zitat(a.start_anker) }}{% if a.ende_anker %} bis vor {% for t in a.ende_anker %}{{ zitat(t) }}{{ " oder " if not loop.last }}{% endfor %}{% endif %}{% if a.nur_seite is not none %} · nur auf Seite {{ a.nur_seite + 1 }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </dd>
+    {% endif %}
+
+    <dt>Daten</dt>
+    <dd>
+      <ul>
+        {% for f in v.felder %}
+        <li>{{ {"probendatum": "Probendatum", "geburtsdatum": "Geburtsdatum (nur Kontrolle)", "befunddatum": "Befunddatum"}.get(f.rolle, f.rolle) }}: steht hinter {{ zitat(f.anker) }}</li>
+        {% else %}
+        <li>keine</li>
+        {% endfor %}
+      </ul>
+    </dd>
+  </dl>
+
+  <h3>Nachjustieren</h3>
+  <p class="klein"><strong>Was passiert:</strong> Was du dort änderst, gilt für alle künftigen Berichte dieses Labors. Schon freigegebene Berichte bleiben, wie sie sind.</p>
+  {% if e.dokumente %}
+  <table class="liste">
+    <thead><tr><th>Kunde</th><th>Bericht</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for d in e.dokumente %}
+      <tr>
+        <td>{{ d.dok.kunden_id }}{% if d.kunde %} · {{ d.kunde.nachname }}, {{ d.kunde.vorname }}{% endif %}</td>
+        <td><a href="/dokumente/{{ d.dok.dokument_id }}">{{ d.dok.quelle }}</a></td>
+        <td>{{ STATUS_TEXT.get(d.dok.status, d.dok.status) }}</td>
+        <td class="vorlage-aktionen">
+          <a class="knopf" href="/dokumente/{{ d.dok.dokument_id }}/anlernen">Im Wizard ändern</a>
+          <a class="knopf zweitrangig-link" href="/dokumente/{{ d.dok.dokument_id }}/editor">Feinarbeit</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="klein">Noch kein Bericht mit dieser Vorlage. Lade einen Bericht dieses Labors hoch – dann kannst du die
+    Vorlage von dort aus im Wizard oder in der Feinarbeit ändern.</p>
+  {% endif %}
+  {% endif %}
+  </details>
+</section>
+{% endfor %}
+
+<h2 id="schwaerz-vorlagen">Schwärz-Vorlagen</h2>
+<p class="klein">Für den Weg „Als geschwärztes PDF an Claude“: woran die App das Labor erkennt und welche Stellen schwarz werden.
+  Ändern kannst du eine Schwärz-Vorlage über einen Bericht, der sie benutzt.</p>
+{% for labor, liste in schwaerz_je_labor.items() %}
+<section class="karte">
+  <h3>{{ labor or "(ohne Laborname)" }}</h3>
+  {% set labor_nr = loop.index %}
+  {% for e in liste %}
+  {{ aktionen("schwaerz", e.vorlage.name, e.dokumente | length, "s" ~ labor_nr ~ "-" ~ loop.index) }}
+  <div class="vorlage-aktionen">
+    <strong>{{ e.vorlage.name }}</strong>
+    <span class="klein">erkannt an {% for s in e.vorlage.signatur if s.strip() %}{{ zitat(s) }}{{ ", " if not loop.last }}{% endfor %}
+      · {{ e.vorlage.kaesten | length }} Kasten · {{ e.dokumente | length }} Bericht{{ "" if e.dokumente | length == 1 else "e" }}
+      · zuletzt geändert {{ e.geaendert }}</span>
+    {% if e.dokumente %}
+    <a class="knopf" href="/dokumente/{{ e.dokumente[0].dokument_id }}/schwaerzen">Im Wizard ändern</a>
+    {% else %}
+    <span class="klein">Noch kein Bericht damit. Lade einen Bericht dieses Labors hoch, um die Vorlage von dort zu ändern.</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<p class="klein">Noch keine Schwärz-Vorlage angelernt. Öffne einen Bericht und wähle „PDF vorbereiten“.</p>
+{% endfor %}
+
+<h2 id="papierkorb">Papierkorb</h2>
+<p class="klein">Warum: Gelöschte Vorlagen gehen nicht verloren, damit ein Fehlklick nichts zerstört. Hier holst du sie zurück.</p>
+{% set korb_leer = namespace(ja=true) %}
+{% for art, titel in (("tabelle", "Vorlagen für Tabellen"), ("schwaerz", "Schwärz-Vorlagen")) %}
+{% if korb[art] %}
+{% set korb_leer.ja = false %}
+<section class="karte">
+  <h3>{{ titel }}</h3>
+  {% for k in korb[art] %}
+  <form method="post" action="/vorlagen/wiederherstellen" class="vorlage-aktionen">
+    <input type="hidden" name="art" value="{{ art }}">
+    <input type="hidden" name="datei" value="{{ k.datei }}">
+    <strong>{{ k.name or k.datei }}</strong>
+    <span class="klein">gelöscht am {{ k.geloescht_am }}</span>
+    <label class="klein">Anderer Name (nur nötig, wenn der Name schon vergeben ist)
+      <input type="text" name="neuer_name"></label>
+    <button type="submit">Wiederherstellen</button>
+    <p class="klein"><strong>Was passiert:</strong> Die Vorlage erkennt wieder neue Berichte ihres Labors. Gibt es für das Labor schon eine andere Vorlage, passen danach vielleicht beide, und die App fragt nach.</p>
+  </form>
+  {% endfor %}
+</section>
+{% endif %}
+{% endfor %}
+{% if korb_leer.ja %}<p class="klein">Der Papierkorb ist leer.</p>{% endif %}
+
+<script>
+  document.querySelectorAll("[data-dialog]").forEach(function (b) {
+    b.addEventListener("click", function () { document.getElementById(b.dataset.dialog).showModal(); });
+  });
+  document.querySelectorAll("[data-schliessen]").forEach(function (b) {
+    b.addEventListener("click", function () { b.closest("dialog").close(); });
+  });
+</script>
+{% endblock %}

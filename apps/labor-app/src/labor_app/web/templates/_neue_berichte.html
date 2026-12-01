@@ -1,0 +1,28 @@
+{% if neue %}
+<section class="karte" id="neue-berichte">
+  <h2>Neue Laborberichte</h2>
+  <p class="klein"><strong>Warum:</strong> Diese PDFs liegen im Eingangsordner eines Kundenordners und sind noch nicht eingelesen. Die App sieht nur nach und verändert an diesen Dateien nichts. Erst wenn du „Einlesen“ wählst, übernimmt sie eine Kopie in die App. „Ignorieren“ blendet den Bericht nur hier aus.</p>
+  <ul class="ordnerliste">
+    {% for n in neue %}
+    <li>
+      <div>
+        <strong>{{ n.bericht.datei.name }}</strong>
+        <p class="klein">{{ n.kunde.kunden_id }} · {{ n.kunde.vorname }} {{ n.kunde.nachname }}</p>
+      </div>
+      <div class="aktionen">
+        <form method="post" action="/kunden/{{ n.kunde.kunden_id }}/eingang">
+          <input type="hidden" name="datei" value="{{ n.bericht.datei.name }}">
+          <input type="hidden" name="aktion" value="importieren">
+          <button type="submit">Einlesen</button>
+        </form>
+        <form method="post" action="/kunden/{{ n.kunde.kunden_id }}/eingang">
+          <input type="hidden" name="datei" value="{{ n.bericht.datei.name }}">
+          <input type="hidden" name="aktion" value="ignorieren">
+          <button type="submit" class="zweitrangig">Ignorieren</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

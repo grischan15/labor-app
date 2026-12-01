@@ -1,0 +1,49 @@
+<p><strong>Warum:</strong> Deine Daten liegen in zwei getrennten Welten. Claude sieht nicht nur eine Datei, sondern auch den Pfad, in dem sie liegt. Steht dort ein Name, kennt Claude ihn. Deshalb arbeitet Claude nur in einem Ordner, dessen Pfad nichts als ein Kürzel enthält.</p>
+<p><strong>Was du tust:</strong> Nichts umbauen. Deine Ordnerstruktur bleibt, wie sie ist. Merk dir nur, welche Welt Claude sehen darf.</p>
+
+<h3>Die zwei Welten</h3>
+<pre>{{ ORDNER.basis }}\
+  {{ "%-32s"|format(ORDNER.archiv ~ "\\") }}Kundenarchiv: deine Ordner mit Klarnamen
+    00_Muster_Kunde\              dein Muster für neue Kunden
+    Musterfrau_Erika\
+      10_Admin\                   deine Verwaltung (z. B. Verträge, Rechnungen); die App fasst hier nichts an
+      20_Anamnese_Labor\          Eingang: die Laborberichte als PDF. Legst du hier ein PDF ab,
+                                  bietet die App es als „Neuer Laborbericht“ an. Ziehst du ein PDF
+                                  in die App, legt sie hier eine Kopie ab.
+      30_Protokolle\              Ausgang: die fertigen Auswertungen als Word mit echten Namen
+                                  (aus „Auswertungen → Word“)
+      40_Claude                   Verknüpfung auf den Claude-Ordner
+  {{ "%-32s"|format(ORDNER.labor ~ "\\") }}Labordaten der App: Pfad ohne Namen
+    Claude_Arbeit\2026-10-EMU\    anonym\  berichte\  CLAUDE.md
+    _tresor\                      Namen, Geburtsdaten, Originale, Vorlagen
+    _sicherung\                   automatische Sicherung vor einer Wiederherstellung</pre>
+
+<h3>Das Kundenarchiv gehört dir</h3>
+<p>In <code>{{ ORDNER.archiv }}\&lt;Nachname_Vorname&gt;\</code> liegen deine Unterlagen mit echten Namen. Die App schreibt dort nur an vier Stellen:</p>
+<ul>
+  <li>eine Kopie jedes Laborberichts, den du in die App ziehst, in <code>20_Anamnese_Labor</code>. So liegen alle Originale an einem Ort, egal auf welchem Weg sie in die App kamen. Liegt dasselbe PDF dort schon, legt sie keine zweite Kopie an,</li>
+  <li>die Verknüpfung <code>40_Claude</code> (sie führt zum Claude-Ordner dieser Person),</li>
+  <li>neue Word-Dateien in <code>30_Protokolle</code>,</li>
+  <li>die Kopie deines Musters, wenn du einen neuen Kunden anlegst und noch kein Ordner da ist.</li>
+</ul>
+<p>Die App überschreibt dort nie etwas. Sie löscht dort nur zwei Dinge: die Verknüpfung <code>40_Claude</code> und, wenn du einen Bericht wieder entfernst, die Kopie, die sie selbst beim Hineinziehen abgelegt hat. Das tut sie nur, solange diese Datei unverändert ist. <strong>Warum:</strong> Ein Bericht, den du beim falschen Kunden eingelesen hast, soll nicht in dessen Ordner liegen bleiben.</p>
+
+<h3>Die Labordaten gehören der App</h3>
+<p><code>{{ ORDNER.labor }}</code> ist der Ordner der App. Die App hat ihn bei der Einrichtung neben deinem Kundenarchiv angelegt. An deiner vorhandenen Ordnerstruktur wird dafür nichts umbenannt.</p>
+<ul>
+  <li><code>Claude_Arbeit\&lt;Kürzel&gt;\anonym\</code>: die Berichte ohne Namen, die du freigegeben hast.</li>
+  <li><code>Claude_Arbeit\&lt;Kürzel&gt;\berichte\</code>: hier legt Claude seine Auswertung ab.</li>
+  <li><code>_tresor\</code>: die Datenbank mit Namen und Geburtsdaten, die Original-PDFs und die Vorlagen.</li>
+  <li><code>_sicherung\</code>: der Stand, den die App vor einer Wiederherstellung automatisch sichert.</li>
+</ul>
+
+<h3>Was Claude sehen darf</h3>
+<table class="liste">
+  <thead><tr><th>Ordner</th><th>Claude</th></tr></thead>
+  <tbody>
+    <tr><td><code>{{ ORDNER.labor }}\Claude_Arbeit\&lt;Kürzel&gt;</code> (nur der Ordner dieser einen Person)</td><td>ja</td></tr>
+    <tr><td><code>{{ ORDNER.labor }}</code> als Ganzes, <code>Claude_Arbeit</code> als Ganzes, <code>_tresor</code>, <code>_sicherung</code></td><td>nie</td></tr>
+    <tr><td><code>{{ ORDNER.archiv }}</code> und alles darin, auch die Verknüpfung <code>40_Claude</code></td><td>nie</td></tr>
+  </tbody>
+</table>
+<p class="klein">Warum nicht <code>40_Claude</code>? Die Verknüpfung liegt in deinem Kundenordner, ihr Pfad enthält also den Namen.</p>

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block hilfe_anker %}ablauf{% endblock %}
+{% block inhalt %}
+<h1>Auswertungen → Word</h1>
+<p><strong>Was du tust:</strong> Du klickst „Jetzt einsetzen“. Die App nimmt jede Auswertung von Claude aus <code>Claude_Arbeit\&lt;Kürzel&gt;\berichte</code>, setzt Namen und Daten ein und legt sie als Word-Datei in <code>30_Protokolle</code> des Kunden.</p>
+<p class="klein"><strong>Warum:</strong> Claude hat nur Platzhalter gesehen, nie Namen. Die App setzt sie ohne Sprachmodell wieder ein. Das geht nur, wenn der Kundenordner zugeordnet ist, damit die Datei sicher beim richtigen Kunden landet. Bestehende Dateien werden nie überschrieben: Änderte sich eine Auswertung, entsteht eine neue Datei mit Zusatz <code>_02</code>.</p>
+
+{% if ergebnisse is not none %}
+<section class="karte">
+  <h2>Ergebnis</h2>
+  {% if not ergebnisse %}<p>Keine Auswertungen gefunden.</p>{% endif %}
+  <ul class="funde">
+  {% for e in ergebnisse %}
+    <li class="fund {{ 'offen' if e.fehler else 'bestaetigt' }}">
+      <p class="meldung">{{ e.quelle }} →
+        {% if e.fehler %}<strong>nicht erstellt</strong>{% elif e.uebersprungen %}unverändert, schon eingesetzt{% else %}{{ e.ziel.name }}{% endif %}{% if e.ordner_fehlt and e.ziel %} (liegt in „Fertig für die Person“){% endif %}</p>
+      {% for f in e.fehler %}<p class="klein">{{ f }}</p>{% endfor %}
+      {% if e.fehler %}<p class="klein"><strong>Was du tust:</strong> Öffne die Datei im Ordner <code>berichte</code> und korrigiere die Stelle, oder bitte Claude, die Auswertung nur mit den Platzhaltern aus dem Bericht neu zu schreiben. Dann klick erneut „Jetzt einsetzen“. <strong>Warum:</strong> Die App setzt nur ein, was sie sicher kennt. Bei Unbekanntem rät sie nicht, damit kein falscher Name im Word landet.</p>{% endif %}
+      {% if e.ordner_fehlt and e.ziel %}
+      <form method="post" action="/echtdaten/ablegen" class="ordner-fehlt">
+        <p><strong>Der Ordner {{ e.ordner_fehlt.name }} fehlt. Anlegen und Word hineinlegen?</strong></p>
+        <p class="klein"><strong>Warum:</strong> Die App legt im Kundenordner nie still einen Ordner an. Klickst du, legt sie nur diesen leeren Ordner an und kopiert das Word hinein.</p>
+        <input type="hidden" name="kunden_id" value="{{ e.kunden_id }}">
+        <input type="hidden" name="datei" value="{{ e.ziel.name }}">
+        <button type="submit">Anlegen und Word hineinlegen</button>
+      </form>
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% set neue = staende | sum(attribute="neue") %}
+<form method="post" action="/echtdaten" class="aktion-zeile">
+  <button type="submit">Jetzt einsetzen{% if neue %} ({{ neue }} {{ "neue Auswertung" if neue == 1 else "neue Auswertungen" }}){% endif %}</button>
+</form>
+
+<h2>Auswertungen je Kunde</h2>
+<p class="klein">Hier taucht eine Auswertung auf, sobald Claude sie als <code>.md</code>-Datei in den Ordner <code>berichte</code> des Kunden legt.</p>
+{% if not staende %}<p>Noch keine Kunden angelegt.</p>{% else %}
+<table class="liste">
+  <thead><tr><th>Kunde</th><th>Auswertungen</th></tr></thead>
+  <tbody>
+  {% for s in staende %}
+    <tr>
+      <td><a href="/kunden/{{ s.kunde.kunden_id }}">{{ s.kunde.kunden_id }}</a><br><span class="klein">{{ s.kunde.nachname }}, {{ s.kunde.vorname }}</span></td>
+      <td>
+        {% if not s.auswertungen %}<span class="klein">noch keine Auswertung</span>{% endif %}
+        {% for datei, stand in s.auswertungen %}
+          <div>{{ datei }} · {% if stand == "neu" %}<strong>neu</strong>{% elif stand == "geaendert" %}<strong>geändert</strong> (wird als neue Datei eingesetzt){% else %}schon eingesetzt{% endif %}</div>
+        {% endfor %}
+        {% if s.problem %}<p class="hinweis fehler klein">{{ s.problem }}</p>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<details class="mehr" id="einfuegen">
+  <summary>Antwort aus einem Chat einfügen</summary>
+  <section class="karte">
+    <p class="klein"><strong>Was du tust:</strong> Nur wenn Claude die Auswertung nicht selbst ablegt, zum Beispiel weil du ohne eingebundenen Ordner arbeitest (siehe <a href="/hilfe#notloesungen" target="_blank">Hilfe</a>): Kunde wählen, Claudes Antwort einfügen, speichern. Die App legt sie in den Ordner <code>berichte</code> dieser Person.</p>
+    <p class="klein"><strong>Warum:</strong> Nur von dort macht „Jetzt einsetzen“ die Word-Datei. Steht im Text schon ein Name oder das Geburtsdatum, speichert die App nichts, weil Claude diesen Ordner sieht.</p>
+    <form method="post" action="/echtdaten/einfuegen" class="formular">
+      <label for="einfuegen-kunde">Kunde</label>
+      <select id="einfuegen-kunde" name="kunden_id" required>
+        <option value="">bitte wählen</option>
+        {% for s in staende %}<option value="{{ s.kunde.kunden_id }}">{{ s.kunde.kunden_id }} · {{ s.kunde.nachname }}, {{ s.kunde.vorname }}</option>{% endfor %}
+      </select>
+      <label for="einfuegen-text">Claudes Antwort</label>
+      <textarea id="einfuegen-text" name="text" rows="8" required placeholder="Hier einfügen (Strg+V)"></textarea>
+      <p><button type="submit">Auswertung speichern</button></p>
+    </form>
+  </section>
+</details>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,83 @@
+{
+  "name": "Labor D",
+  "labor": "Beispiellabor Darmanalytik",
+  "signatur": [
+    "Beispiellabor Darmanalytik"
+  ],
+  "seitenkopf_bis": 0.0,
+  "seitenfuss_ab": 0.94,
+  "bereiche": [
+    {
+      "typ": "tabelle",
+      "titel": "Messwerte",
+      "start_anker": "Mikrobiom-Vielfalt",
+      "start_anker_x": 0.084,
+      "spalten": [
+        {
+          "rolle": "parameter",
+          "x0": 0.0672,
+          "x1": 0.4032
+        },
+        {
+          "rolle": "wert",
+          "x0": 0.4032,
+          "x1": 0.5376
+        },
+        {
+          "rolle": "einheit",
+          "x0": 0.5376,
+          "x1": 0.6888
+        },
+        {
+          "rolle": "referenz",
+          "x0": 0.6888,
+          "x1": 0.9407
+        }
+      ],
+      "ende_anker": [
+        "Einordnung der Ergebnisse"
+      ],
+      "x0": 0.0,
+      "x1": 1.0,
+      "bis_ende": false,
+      "ab_anfang": false
+    },
+    {
+      "typ": "text",
+      "titel": "Bericht",
+      "start_anker": "",
+      "start_anker_x": 0,
+      "spalten": [],
+      "ende_anker": [],
+      "x0": 0,
+      "x1": 1,
+      "ab_anfang": true,
+      "bis_ende": true
+    }
+  ],
+  "ausschluesse": [
+    {
+      "titel": "Patientenblock",
+      "start_anker": "Name",
+      "ende_anker": [
+        "Dieser Bericht fasst"
+      ],
+      "start_anker_x": 0.084,
+      "x0": 0.0,
+      "x1": 1.0,
+      "nur_seite": 0
+    }
+  ],
+  "felder": [
+    {
+      "rolle": "probendatum",
+      "anker": "Probenahme"
+    },
+    {
+      "rolle": "geburtsdatum",
+      "anker": "Geb."
+    }
+  ],
+  "fussnoten_marker": false,
+  "einmalig": false
+}

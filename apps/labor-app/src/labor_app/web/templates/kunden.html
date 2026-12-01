@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block hilfe_anker %}ablauf{% endblock %}
+{% block inhalt %}
+<h1>Kunden</h1>
+{% set sicherung_hinweis = SICHERUNG_HINWEIS() %}
+{% if sicherung_hinweis %}<p class="hinweis fehler warnung-sicherung" role="status">{{ sicherung_hinweis }} <a href="/sicherung">Zur Sicherung</a></p>{% endif %}
+{% if zu_tun %}{% include "_zu_tun.html" %}{% endif %}
+{% if frage %}
+<section class="karte frage" id="archiv-frage">
+  <h2>Diesen Ordner gibt es schon im Kundenarchiv. Einrichten?</h2>
+  <p><code class="pfad">{{ frage.name }}</code></p>
+  <p class="klein"><strong>Warum:</strong> Für diese Person liegt schon ein Kundenordner im Archiv. Richtest du ihn ein, arbeitet die App mit deinen vorhandenen Unterlagen und legt keinen zweiten Ordner an.</p>
+  <p class="klein"><strong>Und „Trotzdem neu anlegen“?</strong> Dann legt die App den Kunden an, verbindet ihn aber mit keinem Ordner. Den Kundenordner ordnest du danach auf der Kundenseite zu. Nimm das nur, wenn der Ordner im Archiv zu einer anderen Person mit gleichem Namen gehört.</p>
+  <div class="aktionen">
+    <form method="post" action="/archiv/einrichten/{{ frage.token }}">
+      <input type="hidden" name="schritt" value="1"><input type="hidden" name="aktion" value="weiter">
+      {% for f in ("vorname", "nachname", "geburtsdatum", "geschlecht", "buchstaben") %}<input type="hidden" name="{{ f }}" value="{{ formular[f] or '' }}">{% endfor %}
+      <button type="submit">Einrichten</button>
+    </form>
+    <form method="post" action="/kunden">
+      <input type="hidden" name="trotzdem" value="ja">
+      {% for f in ("vorname", "nachname", "geburtsdatum", "geschlecht", "buchstaben") %}<input type="hidden" name="{{ f }}" value="{{ formular[f] or '' }}">{% endfor %}
+      <button type="submit" class="zweitrangig">Trotzdem neu anlegen</button>
+    </form>
+  </div>
+</section>
+{% endif %}
+{% include "_neue_berichte.html" %}
+{% for kid in eingang_fehlt %}
+<p class="hinweis fehler klein">Bei {{ kid }} fehlt der Ordner {{ eingang_name }}. Dort sucht die App neue Berichte. <a href="/kunden/{{ kid }}">Zum Kunden</a></p>
+{% endfor %}
+{% if zeilen %}
+<table class="liste">
+  <thead><tr><th>ID</th><th>Name</th><th>Geburtsdatum</th><th>Dokumente</th><th>Offen</th></tr></thead>
+  <tbody>
+  {% for z in zeilen %}
+    <tr>
+      <td><a href="/kunden/{{ z.kunde.kunden_id }}">{{ z.kunde.kunden_id }}</a></td>
+      <td><a href="/kunden/{{ z.kunde.kunden_id }}">{{ z.kunde.nachname }}, {{ z.kunde.vorname }}</a></td>
+      <td>{{ z.kunde.geburtsdatum.strftime("%d.%m.%Y") }}</td>
+      <td>{{ z.anzahl }}</td>
+      <td>{% if z.offen %}<span class="marke-warn">{{ z.offen }}</span>{% else %}–{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Noch keine Kunden angelegt.</p>
+{% endif %}
+
+{% if archiv_aktiv %}
+<section class="karte" id="archiv-offen">
+  <h2>Im Kundenarchiv, noch nicht eingerichtet ({{ archiv_offen | length }})</h2>
+  <p class="klein"><strong>Warum:</strong> Diese Ordner liegen in deinem Kundenarchiv, gehören aber noch zu keinem Kunden der App. Mit „Einrichten“ führt dich die App in fünf Schritten durch. Ist ein Ordner keine Person, klickst du „Ist kein Kunde“. Er verschwindet dann aus dieser Liste.</p>
+  {% if archiv_offen %}
+  <ul class="ordnerliste">
+    {% for o in archiv_offen %}
+    <li>
+      <div><code class="pfad">{{ o.name }}</code></div>
+      <div class="aktionen">
+        <a class="knopf" href="/archiv/einrichten/{{ o.token }}">Einrichten</a>
+        <form method="post" action="/archiv/ausblenden/{{ o.token }}"><button type="submit" class="zweitrangig">Ist kein Kunde</button></form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Alle Ordner im Kundenarchiv sind eingerichtet.</p>
+  {% endif %}
+  {% if archiv_aus %}
+  <details class="ausgeblendet">
+    <summary>Ausgeblendet ({{ archiv_aus | length }})</summary>
+    <ul class="ordnerliste">
+      {% for o in archiv_aus %}
+      <li>
+        <div><code class="pfad">{{ o.name }}</code></div>
+        <form method="post" action="/archiv/einblenden/{{ o.token }}"><button type="submit" class="zweitrangig">Wieder einblenden</button></form>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="karte">
+  <h2>Neuer Kunde</h2>
+  <p class="klein">Der Name bleibt auf diesem Rechner. Claude sieht nur die ID. Die Kunden-ID bildet die App aus Jahr, Monat und drei Buchstaben des Namens, z.&nbsp;B. 2026-10-JJO.</p>
+  <p class="klein"><strong>Warum Name und Geburtsdatum?</strong> Damit schützt die App die Person: Vor jeder Übergabe an
+    Claude sucht sie den ganzen Text nach Vorname, Nachname und Geburtsdatum ab – in jeder Schreibweise – und gibt
+    nichts frei, solange sie etwas findet. Das Geburtsdatum vergleicht sie außerdem mit dem Bericht, damit kein Bericht
+    beim falschen Kunden landet. Auf dem Rückweg setzt sie den Namen wieder in Claudes Auswertung ein.</p>
+  <p class="klein"><strong>Warum das Geschlecht?</strong> Claude bekommt es mit jedem Bericht, zusammen mit dem Alter bei der Probe. Viele Referenzwerte sind für Frauen und Männer verschieden. Das Geburtsdatum selbst bekommt Claude nie.</p>
+  <p class="klein"><strong>Und der Kundenordner?</strong> Liegt im Kundenarchiv schon ein Ordner mit diesem Namen, fragt die App, ob du ihn einrichten willst. Sonst legt sie ihn aus deinem Muster an.</p>
+  <p class="klein"><strong>Und das Kürzel?</strong> Sobald du den Namen eingibst, schlägt die App drei Buchstaben vor. Du kannst sie ändern. Jahr und Monat setzt die App selbst davor. Die drei Buchstaben dürfen kein Teil des Namens sein, denn Claude sieht das Kürzel.</p>
+  <form method="post" action="/kunden" class="formular">
+    <label>Vorname <input name="vorname" required autocomplete="off" value="{{ formular.vorname or '' }}"></label>
+    <label>Nachname <input name="nachname" required autocomplete="off" value="{{ formular.nachname or '' }}"></label>
+    <label>Geburtsdatum <input name="geburtsdatum" type="date" required value="{{ formular.geburtsdatum or '' }}"></label>
+    <label>Geschlecht
+      <select name="geschlecht" required>
+        {% for wert, text in (("w", "weiblich"), ("m", "männlich"), ("d", "divers")) %}
+        <option value="{{ wert }}" {% if formular.geschlecht == wert %}selected{% endif %}>{{ text }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Kürzel (drei Buchstaben)
+      <span class="kuerzel-zeile"><span class="kuerzel-fest">{{ monat }}</span><input id="neu-buchstaben" name="buchstaben" maxlength="3" autocomplete="off" class="kuerzel-feld" placeholder="ABC" value="{{ formular.buchstaben or '' }}"></span></label>
+    <button type="submit">Kunde anlegen</button>
+  </form>
+</section>
+{% endblock %}
+{% block skripte %}<script src="/static/kuerzel_vorschlag.js{{ V }}"></script>{% endblock %}

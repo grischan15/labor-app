@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="vb-titel vb-text" font-family="system-ui, sans-serif">
+  <title id="vb-titel">Vorlage und Bericht: zwei Bahnen</title>
+  <desc id="vb-text">Obere Bahn: die Vorlage gilt für jeden Bericht dieses Labors, mit Kopflinie je Seitenart und einem Kasten für jeden Bericht. Untere Bahn: dieser Bericht, mit einer Linie nur hier und einem Kasten nur hier. Nichts davon ändert die Vorlage.</desc>
+  <!-- Colours only through the CSS variables of app.css (inline use); the fallbacks equal the light values for use as an image -->
+  <style>
+    .bahn { fill: var(--flaeche, #ffffff); stroke: var(--linie, #d9d6cc); stroke-width: 1.5; }
+    .seite { fill: var(--grund, #f6f5f1); stroke: var(--leise, #5d6670); stroke-width: 1; }
+    .schwarz { fill: var(--text, #22262a); }
+    .hier { fill: var(--markier, #b23b3b); }
+    .wort { fill: var(--text, #22262a); font-size: 14px; }
+    .titel { fill: var(--text, #22262a); font-size: 16px; font-weight: 600; }
+    .leise { fill: var(--leise, #5d6670); font-size: 12px; }
+    .wort-hell { fill: var(--grund, #f6f5f1); font-size: 11px; font-weight: 600; }
+    .wort-markier { fill: var(--markier-text, #ffffff); font-size: 11px; font-weight: 600; }
+    .strich { stroke: var(--akzent, #2f6a64); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+    .strich-hier { stroke: var(--markier, #b23b3b); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+  </style>
+
+  <!-- Bahn 1: template -->
+  <rect class="bahn" x="8" y="8" width="704" height="164" rx="4"/>
+  <text class="titel" x="24" y="34">Vorlage – gilt für jeden Bericht dieses Labors</text>
+  <text class="leise" x="24" y="52">Die App merkt sich Kopf und Kästen je Seitenart, nicht je Seitenzahl.</text>
+
+  <rect class="seite" x="24" y="64" width="90" height="96" rx="2"/>
+  <rect class="schwarz" x="25" y="65" width="88" height="26"/>
+  <line class="strich" x1="24" y1="91" x2="114" y2="91"/>
+
+  <rect class="seite" x="130" y="64" width="90" height="96" rx="2"/>
+  <rect class="schwarz" x="131" y="65" width="88" height="12"/>
+  <line class="strich" x1="130" y1="77" x2="220" y2="77"/>
+  <rect class="schwarz" x="150" y="120" width="50" height="14"/>
+
+  <rect class="seite" x="236" y="64" width="90" height="96" rx="2"/>
+  <rect class="schwarz" x="237" y="65" width="88" height="12"/>
+  <line class="strich" x1="236" y1="77" x2="326" y2="77"/>
+  <rect class="schwarz" x="256" y="120" width="50" height="14"/>
+
+  <text class="wort" x="350" y="88">Kopflinie je Seitenart: erste Seite, Folgeseiten</text>
+  <text class="wort" x="350" y="112">Kasten „Für jeden Bericht“</text>
+  <text class="leise" x="350" y="130">z. B. „Ja, auf jeder Folgeseite“ oder „Nur wo … steht“</text>
+  <text class="leise" x="350" y="148">Wird die Seitenart nicht erkannt: größter Rand + Prüfpunkt</text>
+
+  <!-- Bahn 2: this report only -->
+  <rect class="bahn" x="8" y="188" width="704" height="164" rx="4"/>
+  <text class="titel" x="24" y="214">Dieser Bericht – nur hier</text>
+  <text class="leise" x="24" y="232">Landet nie in einer Vorlage. „Ohne Vorlage“ ist nur diese Bahn.</text>
+
+  <rect class="seite" x="24" y="244" width="90" height="96" rx="2"/>
+  <rect class="schwarz" x="25" y="245" width="88" height="26"/>
+  <rect class="hier" x="40" y="296" width="58" height="16"/>
+  <text class="wort-markier" x="44" y="308">nur hier</text>
+
+  <rect class="seite" x="130" y="244" width="90" height="96" rx="2"/>
+  <rect class="schwarz" x="131" y="245" width="88" height="22"/>
+  <line class="strich-hier" x1="130" y1="267" x2="220" y2="267"/>
+  <rect class="hier" x="136" y="272" width="58" height="16"/>
+  <text class="wort-markier" x="140" y="284">nur hier</text>
+
+  <text class="wort" x="350" y="268">Linie „nur hier“: Rand dieser einen Seite verschoben</text>
+  <text class="wort" x="350" y="292">Kasten „Nur hier, in diesem Bericht“</text>
+  <text class="leise" x="350" y="312">Trägt im Bild das Wort „nur hier“, die Vorlage bleibt unverändert</text>
+</svg>

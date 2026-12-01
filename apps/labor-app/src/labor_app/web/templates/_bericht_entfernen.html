@@ -1,0 +1,35 @@
+{# Mandatory confirmation window for "Bericht entfernen". Buttons with data-bericht-entfernen="<dokument_id>" open it;
+   it closes only with "Bericht entfernen" or "Abbrechen" (Escape is blocked). Without JS nothing is sent. #}
+<dialog id="bericht-entfernen" class="wz-dialog wz-tipp pflichtfenster" aria-labelledby="bericht-entfernen-titel">
+  <h2 id="bericht-entfernen-titel" class="wz-dialog-titel">Bericht bei {{ kunde.kunden_id }} entfernen?</h2>
+  <p><strong>Was passiert:</strong> Die App löscht ihre Kopie des PDFs (auch die unter „Originale“), die Vorschaubilder und alles, was du an diesem Bericht geprüft hast: Prüfpunkte, Korrekturen, Schwärzung. Hast du den Bericht in die App gezogen, löscht sie auch die Kopie, die sie dafür im Kundenordner abgelegt hat, damit er nicht beim falschen Kunden liegen bleibt. Eine PDF-Datei, die du selbst in den Kundenordner gelegt hast, bleibt, wie sie ist. An Claude ist nichts gegangen.</p>
+  <p><strong>Warum:</strong> Zum Beispiel, wenn du den Bericht beim falschen Kunden eingelesen hast. Die App schwärzt nur Name und Geburtsdatum der Person, bei der der Bericht liegt. Lies das PDF danach beim richtigen Kunden ein. Liegt es im Eingang des falschen Kundenordners, verschieb es zuerst in den Ordner der richtigen Person, sonst bietet die App es hier wieder an.</p>
+  <form method="post" action="" id="bericht-entfernen-formular">
+    <button type="submit">Bericht entfernen</button>
+    <button type="button" class="zweitrangig" id="bericht-entfernen-abbrechen">Abbrechen</button>
+  </form>
+</dialog>
+<script>
+(function () {
+  var d = document.getElementById("bericht-entfernen");
+  var formular = document.getElementById("bericht-entfernen-formular");
+  if (!d || typeof d.showModal !== "function") return;
+  d.addEventListener("cancel", function (event) { event.preventDefault(); });  // only a named choice closes it
+  document.getElementById("bericht-entfernen-abbrechen").addEventListener("click", function () {
+    formular.setAttribute("action", "");
+    d.close();
+  });
+  document.querySelectorAll("[data-bericht-entfernen]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.getAttribute("data-bericht-entfernen");
+      if (!/^[0-9a-f]{32}$/.test(id)) return;
+      formular.setAttribute("action", "/dokumente/" + id + "/entfernen");
+      d.showModal();
+      document.getElementById("bericht-entfernen-abbrechen").focus();  // the safe choice has the focus
+    });
+  });
+  formular.addEventListener("submit", function (event) {
+    if (!formular.getAttribute("action")) event.preventDefault();
+  });
+})();
+</script>

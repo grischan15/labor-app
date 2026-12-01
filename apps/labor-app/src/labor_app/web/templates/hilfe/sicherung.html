@@ -1,0 +1,27 @@
+<h3>Sicherung</h3>
+<p><strong>Warum:</strong> Alle Labordaten liegen nur auf diesem Rechner: die Kunden mit ihren Namen, die Berichte und die Vorlagen. Fällt der Rechner aus, sind sie ohne Sicherung weg.</p>
+<p><strong>Was du tust:</strong></p>
+<ol>
+  <li>Menüpunkt „Sicherung“, dann „Ordner wählen“. Nimm einen USB-Stick oder eine externe Festplatte, nie einen Cloud-Ordner.</li>
+  <li>„Jetzt sichern“. Die App schreibt eine einzige ZIP-Datei und prüft sie sofort auf Fehler.</li>
+</ol>
+<p>Ist die letzte Sicherung älter als 7 Tage, erinnert dich die Seite „Kunden“ daran. Die Sicherung ist nicht verschlüsselt und enthält Namen und Geburtsdaten. Bewahre den Stick deshalb sicher auf.</p>
+<figure class="hilfe-bild"><a href="/static/hilfe/sicherung.png" target="_blank"><img src="/static/hilfe/sicherung.png" alt="Die Seite „Sicherung“ mit gewähltem Ziel, der Meldung zur letzten Sicherung und den Knöpfen „Jetzt sichern“ und „Aus Sicherung wiederherstellen“" loading="lazy"></a><figcaption>Die Seite „Sicherung“: Ziel, „Jetzt sichern“ und „Aus Sicherung wiederherstellen“.</figcaption></figure>
+
+<h3>Aus Sicherung wiederherstellen</h3>
+<p><strong>Warum die Rückfrage:</strong> Die Sicherung ersetzt alle aktuellen Labordaten. Damit nichts verloren geht, sichert die App den jetzigen Stand vorher automatisch im Ordner <code>_sicherung</code> neben den Labordaten. Ist die Datei beschädigt, ändert die App nichts.</p>
+<p><strong>Was du tust:</strong> „Aus Sicherung wiederherstellen“, dann „Sicherungsdatei wählen und wiederherstellen“ und die ZIP-Datei wählen.</p>
+
+<h3>Kunde löschen</h3>
+<p><strong>Warum:</strong> Möchte eine Person, dass ihre Daten gelöscht werden, entfernst du sie mit einem Schritt aus der App. Das lässt sich nicht rückgängig machen. Darum tippst du zur Bestätigung das Kürzel ein.</p>
+<p><strong>Was du tust:</strong> Auf der Kundenseite unter „Kunde löschen“ das Kürzel eintippen und „Kunde endgültig löschen“ klicken.</p>
+<ul>
+  <li>Gelöscht werden: Berichte, Originale, der Claude-Ordner <code>Claude_Arbeit\&lt;Kürzel&gt;</code> und die Verknüpfung <code>40_Claude</code>.</li>
+  <li>Dein Kundenordner im Kundenarchiv bleibt mit allem darin, auch die Word-Dateien in <code>30_Protokolle</code>.</li>
+  <li>Die Chats dieser Person in Cowork löschst du selbst.</li>
+  <li>Sicherungen enthalten die Person weiter, bis du sie überschreibst oder löschst.</li>
+</ul>
+
+<h3>Freigabe zurückziehen</h3>
+<p><strong>Warum:</strong> Ein freigegebener Bericht ist gesperrt, damit Claude nie etwas anderes liest als das, was du geprüft hast. Ging ein Bericht zu früh an Claude oder musst du etwas ändern, holst du ihn zurück.</p>
+<p><strong>Was du tust:</strong> Auf der Seite des Berichts „Freigabe zurückziehen“. Die Datei verschwindet aus <code>anonym\</code>, der Bericht ist wieder bearbeitbar. Auswertungen in <code>berichte\</code> bleiben liegen. Hat Claude den Bericht schon gelesen, passt seine Auswertung vielleicht nicht mehr zu deiner Änderung.</p>

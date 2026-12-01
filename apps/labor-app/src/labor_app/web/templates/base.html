@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titel %}{{ MARKE.app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css{{ V }}">
+</head>
+<body>
+  {% set menue_pfad = request.url.path if request is defined else "" %}
+  {% macro menue(href, text, aktiv, klasse="") -%}
+    <a href="{{ href }}" class="{{ klasse }}{{ ' aktiv' if aktiv }}"{% if aktiv %} aria-current="page"{% endif %}>{{ text }}{{ caller() if caller is defined }}</a>
+  {%- endmacro %}
+  <header class="kopf">
+    <a class="marke" href="/">{{ MARKE.app_name }}</a>
+    {% if not EINRICHTUNG %}
+    {# Order follows the daily work: customers first, then evaluations back to Word; lab setup and admin are quieter. #}
+    <nav class="menue" aria-label="Hauptmenü">
+      <div class="menue-haupt">
+        {{ menue("/", "Kunden", menue_pfad == "/" or menue_pfad.startswith("/kunden") or menue_pfad.startswith("/dokumente"), "haupt") }}
+        {% set menue_neue = NEUE_AUSWERTUNGEN() %}
+        {% call menue("/echtdaten", "Auswertungen → Word", menue_pfad.startswith("/echtdaten"), "haupt") %}{% if menue_neue %} <span class="zahl" aria-label="{{ menue_neue }} neue">{{ menue_neue }}</span>{% endif %}{% endcall %}
+      </div>
+      <div class="menue-neben">
+        <details class="menue-gruppe{{ ' aktiv' if menue_pfad.startswith('/vorlagen') or menue_pfad.startswith('/einheiten') or menue_pfad.startswith('/labore') }}">
+          <summary>Labore</summary>
+          <div class="menue-liste">
+            {{ menue("/vorlagen", "Vorlagen", menue_pfad.startswith("/vorlagen")) }}
+            {{ menue("/einheiten", "Einheiten & Grenzwerte",menue_pfad.startswith("/einheiten")) }}
+            {{ menue("/labore/anlernen", "Labor anlernen (ohne Kunde)", menue_pfad.startswith("/labore/anlernen")) }}
+          </div>
+        </details>
+        {% set menue_sicherung = SICHERUNG_HINWEIS() %}
+        {% call menue("/sicherung", "Sicherung", menue_pfad.startswith("/sicherung")) %}{% if menue_sicherung %} <span class="punkt" title="Sicherung fällig" aria-label="Sicherung fällig"></span>{% endif %}{% endcall %}
+        {{ menue("/einstellungen", "Einstellungen", menue_pfad.startswith("/einstellungen")) }}
+      </div>
+      <div class="menue-rand">
+        <a href="/hilfe" target="_blank" rel="noopener">Hilfe</a>
+        <form method="post" action="/beenden" class="inline"><button type="submit" class="textknopf">App beenden</button></form>
+      </div>
+    </nav>
+    {% else %}
+    <nav class="menue"><div class="menue-rand"><a href="/hilfe" target="_blank" rel="noopener">Hilfe</a></div></nav>
+    {% endif %}
+  </header>
+  <main>
+    <p class="hilfe-zeile"><a class="hilfe-knopf" href="/hilfe#{% block hilfe_anker %}ablauf{% endblock %}" target="_blank" rel="noopener">Hilfe zu dieser Seite</a></p>
+    {% if CLOUD_WARNUNG %}<p class="hinweis fehler warnung-cloud" role="alert">{{ CLOUD_WARNUNG }}</p>{% endif %}
+    {% set id_banner = ID_BANNER() %}{% if id_banner %}<p class="hinweis fehler warnung-ids" role="alert">{{ id_banner }}</p>{% endif %}
+    {% if meldung %}<p class="hinweis ok" role="status">{{ meldung }}</p>{% endif %}
+    {% if fehler %}<p class="hinweis fehler" role="alert">{{ fehler }}</p>{% endif %}
+    {% block inhalt %}{% endblock %}
+  </main>
+  {% if MARKE.logo_hell or MARKE.fuss_name %}
+  <footer class="fuss">
+    {% if MARKE.logo_hell %}
+    <div class="fuss-zeile">
+      <span>gebaut von</span>
+      <picture>
+        <source srcset="/marke/dunkel" media="(prefers-color-scheme: dark)">
+        <img src="/marke/hell" alt="{{ MARKE.logo_text }}" height="22">
+      </picture>
+    </div>
+    {% endif %}
+    {% if MARKE.fuss_name %}<span class="fuss-name">{{ MARKE.fuss_name }}</span>{% endif %}
+  </footer>
+  {% endif %}
+  <script src="/static/arbeitet.js{{ V }}"></script>
+  {% block skripte %}{% endblock %}
+</body>
+</html>

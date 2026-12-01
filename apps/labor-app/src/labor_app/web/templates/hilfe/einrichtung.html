@@ -1,0 +1,24 @@
+<p><strong>Warum:</strong> Die App muss wissen, wo deine Kundenordner liegen und wo sie ihre eigenen Daten ablegen darf. Beides fragt sie einmal beim ersten Start ab und prüft deine Wahl, damit nichts in einer Cloud oder im falschen Ordner landet.</p>
+<p><strong>Was du tust:</strong> Du gehst die fünf Schritte der Willkommensseite durch. Zu jedem Schritt steht dort, was du tust und warum.</p>
+
+<figure class="hilfe-bild"><a href="/static/hilfe/einrichtung.png" target="_blank"><img src="/static/hilfe/einrichtung.png" alt="Die Einrichtungsseite beim ersten Start: die Willkommens-Überschrift und die Schritte mit leeren Ordnerfeldern" loading="lazy"></a><figcaption>Die Einrichtung beim ersten Start: fünf Schritte, jeweils mit „Was du tust“ und „Warum“.</figcaption></figure>
+
+<h3>Die fünf Schritte</h3>
+<ol>
+  <li><strong>Kundenarchiv:</strong> Mit „Ordner wählen …“ wählst du den Ordner mit deinen Kundenordnern. Der Ordner muss auf deinem Rechner liegen, nicht in einer Cloud.</li>
+  <li><strong>Labordaten:</strong> Die App schlägt einen Ordner neben dem Kundenarchiv vor. Prüfe den Vorschlag und lass ihn meist so. Warum nicht im Kundenarchiv: Der Pfad dieses Ordners wird mit Claude geteilt und darf deshalb keinen Kundennamen enthalten.</li>
+  <li><strong>Ordnernamen in den Kundenordnern:</strong> Lass <code>00_Muster_Kunde</code>, <code>20_Anamnese_Labor</code>, <code>30_Protokolle</code> und <code>40_Claude</code> stehen, wenn sie zu deinem Muster passen. So findet die App in jedem Kundenordner den Platz für Laborberichte und Protokolle.</li>
+  <li><strong>Verknüpfung auf den Claude-Ordner:</strong> Hier musst du nichts tun. Der Name steht schon in Schritt 3.</li>
+  <li><strong>Start und Verknüpfung:</strong> Lass den Haken „Verknüpfung auf dem Desktop“ stehen, dann öffnest du die App mit einem Doppelklick auf „{{ MARKE.app_name }}“. Setz den Haken „Mit Windows starten“, wenn die App mit dem PC starten soll. Dann ist sie da, sobald du den Browser öffnest.</li>
+</ol>
+<p>Zum Schluss klickst du „Einrichtung abschließen“. Die App startet neu und lädt die Seite selbst. Die vier Tabellen-Vorlagen und die vier Schwärz-Vorlagen sind dann schon da.</p>
+
+<h3>Später etwas ändern</h3>
+<p>Über den Menüpunkt „Einstellungen“ kommst du wieder auf diese Seite. Nach „Speichern und neu starten“ startet die App neu. Der Ort der Labordaten bleibt dort fest, damit nichts auseinanderläuft.</p>
+
+<h3>Windows-Meldung beim ersten Start</h3>
+<p>Zeigt Windows „Der Computer wurde durch Windows geschützt“, klickst du auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Warum die Meldung kommt: Das Programm ist nicht bei Microsoft registriert. Es läuft nur auf deinem Rechner.</p>
+
+<h3>Update</h3>
+<p><strong>Warum es sicher ist:</strong> Deine Labordaten und Einstellungen liegen außerhalb des Programmordners. Ein Update tauscht nur das Programm.</p>
+<p><strong>Was du tust:</strong> Du entpackst das neue ZIP und machst einen Doppelklick auf <code>Update.bat</code>. Das Skript beendet die laufende App, legt das neue Programm hin und startet es. Geht dabei etwas schief, stellt es das alte Programm wieder her.</p>

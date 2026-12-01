@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block hilfe_anker %}anlernen{% endblock %}
+{% block titel %}Labor anlernen{% endblock %}
+{% block inhalt %}
+{% if ablauf is defined and ablauf %}<div class="ablauf-zeile">{% include "_ablauf.html" %}<div class="ablauf-zeile__inhalt">{% endif %}
+<p><a href="/dokumente/{{ dok.dokument_id }}">← zurück zum Bericht</a></p>
+<h1>Labor anlernen</h1>
+<p class="klein">Klicke im Bericht auf Texte, um sie zuzuordnen. Nur was in einem Bereich liegt, geht an Claude. Das <b>i</b> neben jeder Funktion erklärt sie.</p>
+<div id="editor" class="editor" data-dokument="{{ dok.dokument_id }}">
+  <aside class="steuerung">
+    <section>
+      <p class="klein">Vorschlag aus dem Bericht – bei Bedarf einfach überschreiben.</p>
+      <label>Labor <input id="labor" autocomplete="off"></label>
+      <label>Name der Vorlage <input id="vorlagenname" placeholder="z. B. Labor Muster Standard" autocomplete="off"></label>
+    </section>
+    <section>
+      <div class="titelzeile"><h2>1. Erkennungsmerkmal</h2><span data-info="signatur"></span></div>
+      <p class="klein">Text, der nur bei diesem Labor vorkommt (z. B. Laborname). Keine Namen oder Nummern von Personen.</p>
+      <button type="button" data-modus="signatur">Text im Bericht wählen</button>
+      <ul id="signatur" class="chips"></ul>
+    </section>
+    <section>
+      <div class="titelzeile"><h2>2. Kopf und Fuß jeder Seite</h2><span data-info="kopffuss"></span></div>
+      <p class="klein">Oberhalb der Kopflinie und unterhalb der Fußlinie wird auf jeder Seite alles ignoriert, z. B. der Patientenname auf Folgeseiten.</p>
+      <div class="zeile"><button type="button" data-modus="kopf">Kopflinie setzen</button><span data-info="kopf"></span></div>
+      <div class="zeile"><button type="button" data-modus="fuss">Fußlinie setzen</button><span data-info="fuss"></span></div>
+    </section>
+    <section>
+      <div class="titelzeile"><h2>3. Bereiche für Claude</h2><span data-info="bereiche"></span></div>
+      <p class="klein">Für Berichte mit viel Text: „Ganzen Bericht übernehmen“, dann den Patientenblock mit „Stelle ausschließen“ durchstreichen.</p>
+      <div class="zeile"><button type="button" class="zweitrangig" id="ganzer-bericht">Ganzen Bericht übernehmen</button><span data-info="ganzer_bericht"></span></div>
+      <div class="zeile"><button type="button" class="zweitrangig" data-modus="ausschluss">Stelle ausschließen</button><span data-info="ausschluss"></span></div>
+      <div id="ausschluesse"></div>
+      <div id="bereiche"></div>
+      <div class="zeile"><button type="button" class="zweitrangig" id="neu-tabelle">+ Tabelle</button><span data-info="neu_tabelle"></span></div>
+      <div class="zeile"><button type="button" class="zweitrangig" id="neu-text">+ Textabschnitt</button><span data-info="neu_text"></span></div>
+    </section>
+    <section>
+      <div class="titelzeile"><h2>4. Datum</h2><span data-info="datum"></span></div>
+      <p class="klein"><strong>Probendatum</strong> geht an Claude (für Verlauf und Alter bei Probenahme).</p>
+      <button type="button" data-modus="probendatum">Probendatum wählen</button>
+      <label>Beschriftung davor <input id="anker-probendatum" autocomplete="off"></label>
+      <p id="gelesen-probendatum" class="klein" aria-live="polite"></p>
+      <p class="klein"><strong>Befunddatum</strong> (Datum des Berichts) geht an Claude. Leer lassen, wenn der Bericht keins hat.</p>
+      <button type="button" data-modus="befunddatum">Befunddatum wählen</button>
+      <label>Beschriftung davor <input id="anker-befunddatum" autocomplete="off"></label>
+      <p id="gelesen-befunddatum" class="klein" aria-live="polite"></p>
+      <p class="klein"><strong>Geburtsdatum</strong> nur zur Kontrolle: Die App prüft damit, ob der Bericht wirklich zu dieser Person gehört. Es geht nie an Claude.</p>
+      <button type="button" data-modus="geburtsdatum">Geburtsdatum wählen (Kontrolle)</button>
+      <label>Beschriftung davor <input id="anker-geburtsdatum" autocomplete="off"></label>
+      <p id="gelesen-geburtsdatum" class="klein" aria-live="polite"></p>
+    </section>
+    <section>
+      <div class="zeile"><label class="haken"><input type="checkbox" id="fussnoten"> Parameter haben Fußnoten-Zeichen (z. B. „Glucose¹")</label><span data-info="fussnoten"></span></div>
+    </section>
+    <section class="abschluss">
+      <p id="modus-hinweis" class="hinweis ok" hidden></p>
+      <p id="editor-fehler" class="hinweis fehler" role="alert" hidden></p>
+      <div class="zeile"><button type="button" id="speichern">Als Vorlage speichern</button><span data-info="speichern"></span></div>
+      <div class="zeile"><button type="button" class="zweitrangig" id="einmalig">Nur für dieses Dokument</button><span data-info="einmalig"></span></div>
+    </section>
+  </aside>
+  <div class="seiten-spalte">
+    <nav id="seiten-nav" class="seiten-nav" aria-label="Seiten"></nav>
+    <div id="seiten" class="seiten"></div>
+  </div>
+</div>
+{% if ablauf is defined and ablauf %}</div></div>{% endif %}
+{% endblock %}
+{% block skripte %}<script src="/static/editor.js{{ V }}"></script>{% endblock %}

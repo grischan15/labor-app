@@ -1,0 +1,89 @@
+{# What goes to Claude: left-out list + comparison with the original. Used by dokument.html and the wizard preview (fragment). #}
+{% if fragment %}
+{% from "_pruefpunkt.html" import karte with context %}
+{% set kontext = kontext|default("dokument") %}
+{% set offene = funde|selectattr("status", "equalto", "offen")|list %}
+{% set offene_vorlage = offene|select("pp_vorlage")|list %}
+{% set offene_bericht = offene|reject("in", offene_vorlage)|list %}
+{% if offene %}
+<section class="karte">
+  <h2>Offene Prüfpunkte</h2>
+  {% if offene_vorlage %}
+  <h3>{{ PP_GRUPPEN_TITEL.vorlage }}</h3>
+  <p class="klein">{{ PP_GRUPPEN_WARUM.vorlage }}</p>
+  <ul class="funde">
+    {% for f in offene_vorlage %}{{ karte(f, dok, kontext) }}{% endfor %}
+  </ul>
+  {% endif %}
+  {% if offene_bericht %}
+  <details class="gruppe-bericht">
+    <summary>{{ PP_GRUPPEN_TITEL.bericht }} ({{ offene_bericht|length }})</summary>
+    <p class="klein">{{ PP_GRUPPEN_WARUM.bericht }}</p>
+    <ul class="funde">
+      {% for f in offene_bericht %}{{ karte(f, dok, kontext) }}{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+{% endif %}
+
+{% if fragment and grafiken %}
+<section class="karte" id="grafiken-vorschau">
+  <h2>Grafiken für Claude ({{ grafiken|length }})</h2>
+  <p class="klein">Diese Bilder bekommt Claude genau so. Weiße Flächen sind abgedeckt.</p>
+  {% for g in grafiken %}
+  <figure class="grafik">
+    <img src="{{ g.bild }}" alt="Grafik {{ g.n }}: {{ g.titel }}" class="ausschnitt">
+    <figcaption class="klein">Grafik {{ g.n }}: {{ g.titel }} · Seite {{ g.seite }}</figcaption>
+  </figure>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if weggelassen %}
+<details class="karte weggelassen"{% if weggelassen_offen %} open{% endif %}>
+  <summary>Das geht NICHT an Claude</summary>
+  <ul>
+    {% for w in weggelassen %}
+    <li>
+      {% if w.grafik %}Seite {{ w.seite }}: nur Grafik, kein Text – kann nicht übernommen werden.
+      {% else %}Seite {{ w.seite }}: {{ w.anzahl }} {{ "Zeile" if w.anzahl == 1 else "Zeilen" }}{% if w.vorschau %} ({{ w.vorschau|join(", ") }}{% if w.rest %} … und {{ w.rest }} weitere{% endif %}){% endif %}{% if w.ausgeschlossen %} (davon {{ w.ausgeschlossen }} ausgeschlossen){% endif %}
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+
+<section class="karte">
+  <h2>Das bekommt Claude – im Vergleich zum Original</h2>
+  <p class="klein"><span class="legende uebernommen"></span> grün umrandet = geht an Claude ·
+     <span class="legende weggelassen"></span> rot = von dir weggelassen · alles ohne Rahmen fällt weg.</p>
+  <div class="vergleich">
+    <pre class="vorschau">{{ vorschau }}</pre>
+    <div class="original" aria-label="Original">
+      {% for n in range(seitenzahl) %}
+      <div class="seite" id="original-seite-{{ n }}">
+        <img src="/dokumente/{{ dok.dokument_id }}/seite/{{ n }}.png" alt="Original Seite {{ n + 1 }}" loading="lazy">
+        {% if stelle is defined and stelle and stelle.seite == n %}
+        <div class="stelle-markiert" style="left: {{ '%.2f' % (stelle.bbox[0] * 100) }}%; top: {{ '%.2f' % (stelle.bbox[1] * 100) }}%; width: {{ '%.2f' % ((stelle.bbox[2] - stelle.bbox[0]) * 100) }}%; height: {{ '%.2f' % ((stelle.bbox[3] - stelle.bbox[1]) * 100) }}%"></div>
+        {% endif %}
+        {% for m in markiert if m.seite == n %}
+        <div class="treffer {{ 'weg' if m.entfernt }}" style="left: {{ '%.2f' % (m.bbox[0] * 100) }}%; top: {{ '%.2f' % (m.bbox[1] * 100) }}%; width: {{ '%.2f' % ((m.bbox[2] - m.bbox[0]) * 100) }}%; height: {{ '%.2f' % ((m.bbox[3] - m.bbox[1]) * 100) }}%"></div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% if not fragment %}
+  {% if dok.status != "freigegeben" %}
+  <form method="post" action="/dokumente/{{ dok.dokument_id }}/freigeben" id="freigabe">
+    <button type="submit" {% if offen %}disabled{% endif %}>An Claude übergeben</button>
+    {% if offen %}<span class="klein">Erst alle Prüfpunkte erledigen.</span>{% endif %}
+    <p class="klein"><strong>Was passiert:</strong> Die App sucht ein letztes Mal nach Name und Geburtsdatum und legt dann genau den Text links als Datei in den Ordner, den Claude sieht. Danach ist der Bericht gesperrt. <strong>Warum gesperrt:</strong> Claude soll nie etwas anderes lesen als das, was du geprüft hast.</p>
+  </form>
+  {% endif %}
+  <p class="klein"><a href="/dokumente/{{ dok.dokument_id }}/anlernen">Vorlage für dieses Labor neu anlernen</a></p>
+  {% endif %}
+</section>

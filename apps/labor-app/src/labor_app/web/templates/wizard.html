@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block hilfe_anker %}anlernen{% endblock %}
+{% block titel %}Labor anlernen – {{ MARKE.app_name }}{% endblock %}
+{% block inhalt %}
+{% if ablauf is defined and ablauf %}<div class="ablauf-zeile">{% include "_ablauf.html" %}<div class="ablauf-zeile__inhalt">{% endif %}
+<link rel="stylesheet" href="/static/wizard.css{{ V }}">
+<div id="wizard" class="wz-root" data-dokument="{{ dok.dokument_id }}" data-schritt="{{ schritt|default(1) }}">
+  <div class="wz-titelzeile">
+    <h1>Labor anlernen</h1>
+    <label class="haken"><input type="checkbox" id="wz-tipps-aus"> Hinweise dauerhaft ausblenden</label>
+  </div>
+  <nav id="wz-schritte" class="wz-schritte" aria-label="Schritte"></nav>
+  <div id="wz-fehler" class="wz-fehler" role="alert" hidden></div>
+  <div id="wz-hinweis" class="wz-hinweis" role="status" hidden></div>
+  <section id="wz-inhalt" class="wz-inhalt" aria-busy="true">
+    <p>Der Bericht wird geladen.</p>
+  </section>
+  <footer class="wz-aktionen">
+    <button id="wz-zurueck" type="button" disabled>Zurück</button>
+    <button id="wz-weiter" type="button" disabled>Weiter</button>
+  </footer>
+</div>
+<noscript>Bitte aktiviere JavaScript, um das Labor anzulernen.</noscript>
+{% if ablauf is defined and ablauf %}</div></div>{% endif %}
+{% endblock %}
+{% block skripte %}<script src="/static/legende.js{{ V }}"></script><script src="/static/wizard.js{{ V }}"></script>{% endblock %}

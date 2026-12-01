@@ -1,0 +1,82 @@
+{# Customer folder block of the customer page. ko_ebene: heading tag (h2 on top while unassigned, h3 under "Ordner dieser Person"). #}
+<section class="karte" id="kundenordner">
+  <{{ ko_ebene }}>Kundenordner</{{ ko_ebene }}>
+  {% if kunde.kundenordner %}
+  <p class="klein"><strong>Warum:</strong> Im Kundenordner liegen deine Unterlagen zu dieser Person. Die App legt dort nur drei Dinge ab: Laborberichte, die du hier einliest (in <code>{{ ordner_namen.eingang }}</code>), das Word der Auswertung und die Verknüpfung zum Claude-Ordner. Sie überschreibt dort nie eine Datei.</p>
+  <p><code class="pfad">{{ ordner.kundenordner }}</code></p>
+  {% if bekannte %}
+  <div id="eingang-bekannt">
+    <h3>Im Eingangsordner {{ ordner_namen.eingang }}, schon erledigt</h3>
+    <p class="klein"><strong>Was du siehst:</strong> Diese PDFs liegen im Eingangsordner, werden aber nicht mehr als neu angeboten. <strong>Warum:</strong> Die App erkennt ein PDF am Inhalt, nicht am Dateinamen. Ist es schon eingelesen, auch über das Hineinziehen hier, käme es sonst doppelt. Hast du es ignoriert, holt „Wieder anbieten“ es zurück in „Neue Laborberichte“.</p>
+    <ul class="ordnerliste">
+      {% for b in bekannte %}
+      <li>
+        <div>
+          <strong>{{ b.relativ }}</strong>
+          {% if b.art == "eingelesen" %}
+          <p class="klein">Schon eingelesen am {{ b.dokument.importiert[:10] }}{% if b.dokument.probendatum %}, Probendatum {{ b.dokument.probendatum }}{% endif %}.</p>
+          {% else %}
+          <p class="klein">Von dir ignoriert. Die App bietet es nicht an.</p>
+          {% endif %}
+        </div>
+        <div class="aktionen">
+          {% if b.art == "eingelesen" %}
+          <a class="knopf zweitrangig-link" href="/dokumente/{{ b.dokument.dokument_id }}">Bericht öffnen</a>
+          {% else %}
+          <form method="post" action="/kunden/{{ kunde.kunden_id }}/eingang">
+            <input type="hidden" name="datei" value="{{ b.relativ }}">
+            <input type="hidden" name="aktion" value="wieder_anbieten">
+            <button type="submit" class="zweitrangig">Wieder anbieten</button>
+          </form>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% for name in ordner_fehlen %}
+  <form method="post" action="/kunden/{{ kunde.kunden_id }}/fehlende-ordner" class="ordner-fehlt">
+    <p><strong>Der Ordner {{ name }} fehlt. Anlegen?</strong></p>
+    <p class="klein"><strong>Warum:</strong> {% if name == ordner_namen.eingang %}Dort sucht die App neue Laborberichte dieser Person.{% else %}Dort legt die App das Word der Auswertung ab.{% endif %} Die App legt nur diesen einen, leeren Ordner an.</p>
+    <input type="hidden" name="ordner" value="{{ name }}">
+    <button type="submit">Ordner anlegen</button>
+  </form>
+  {% endfor %}
+  <div class="aktionen">
+    {% for art, titel in (("kundenordner", "Kundenordner öffnen"), ("protokolle", "Protokolle öffnen")) %}
+    <form method="post" action="/kunden/{{ kunde.kunden_id }}/ordner/{{ art }}"><button type="submit" class="zweitrangig">{{ titel }}</button></form>
+    {% endfor %}
+  </div>
+  {% if verknuepfung_fehlt %}
+  <form method="post" action="/kunden/{{ kunde.kunden_id }}/verknuepfung" class="formular">
+    <p class="klein"><strong>Was du tust:</strong> Die Verknüpfung zum Claude-Ordner fehlt im Kundenordner. Klicke auf „Erneut versuchen“.</p>
+    <p class="klein"><strong>Warum:</strong> Über die Verknüpfung kommst du aus deinem Kundenordner direkt in den Ordner, den Cowork sieht.</p>
+    <button type="submit">Erneut versuchen</button>
+  </form>
+  {% endif %}
+  {% else %}
+  <p class="klein"><strong>Warum:</strong> Damit die App weiß, wo die Unterlagen dieser Person liegen, ordnest du einmal einen Ordner aus deinem Kundenarchiv zu. Die App rät nur und ordnet nie von allein zu.</p>
+  <p class="klein"><strong>Was passiert:</strong> „Ja, das ist der Ordner“ verbindet die Person mit diesem Ordner. Die App legt dort die Verknüpfung zum Claude-Ordner an und später das Word der Auswertung. „Neu aus Muster anlegen“ legt im Kundenarchiv einen neuen Ordner als Kopie deines Musters an. Nimm das nur, wenn es für die Person noch keinen Ordner gibt, sonst hast du zwei.</p>
+  {% for name in vorschlaege %}
+  <form method="post" action="/kunden/{{ kunde.kunden_id }}/kundenordner" class="formular">
+    <p>Vorgeschlagen: <code class="pfad">{{ name }}</code></p>
+    <input type="hidden" name="ordnername" value="{{ name }}">
+    <button type="submit">Ja, das ist der Ordner</button>
+  </form>
+  {% endfor %}
+  {% for v in vergeben %}
+  <p class="klein">Der Ordner <code class="pfad">{{ v.name }}</code> gehört schon zu {{ v.kunden_id }}.</p>
+  {% endfor %}
+  {% if not vorschlaege %}<p>Kein passender Ordner gefunden.</p>{% endif %}
+  <div class="aktionen">
+    <form method="post" action="/kunden/{{ kunde.kunden_id }}/kundenordner">
+      <input type="hidden" name="aktion" value="muster"><button type="submit">Neu aus Muster anlegen</button>
+    </form>
+    <form method="post" action="/kunden/{{ kunde.kunden_id }}/kundenordner">
+      <input type="hidden" name="aktion" value="waehlen"><button type="submit" class="zweitrangig">Ordner auswählen</button>
+    </form>
+  </div>
+  <p class="klein">Beim Auswählen prüft die App, dass der Ordner im Kundenarchiv liegt.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,4 @@
+.venv/
+.sandbox/
+__pycache__/
+marke.json

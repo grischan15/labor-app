@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block hilfe_anker %}tabelle-oder-pdf{% endblock %}
+{% block titel %}Geschwärztes PDF prüfen – {{ MARKE.app_name }}{% endblock %}
+{% block inhalt %}
+<style>
+  /* Check page: cards beside their page picture (stacked on narrow screens), release frame at risk "hoch". */
+  .pdf-seite-raster { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .pdf-seite-raster > .wz-seite { margin: 0; }
+  .pdf-seite-karten > .fk-karte:first-child { margin-top: 0; }
+  @media (max-width: 900px) { .pdf-seite-raster { grid-template-columns: minmax(0, 1fr); } }
+  .pdf-ganzer-bericht { margin: 1rem 0 1.5rem; }
+  .pdf-seiten-zu > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--fehler); }
+  .pdf-fertig { padding: 0.6rem 0.8rem; background: var(--ok-grund); border-radius: var(--radius); font-weight: 600; }
+  .pdf-aktionen .wz-aktionen { align-items: flex-start; }
+  .pdf-freigeben-hoch { border: 3px solid var(--fehler); }
+  .pdf-freigabe-liste-titel { margin: 0.75rem 0 0.25rem; font-weight: 600; }
+  .pdf-fertig-block, .pdf-muster-block { margin: 0 0 1rem; }
+  .pdf-eigene-kaesten { margin-top: 0.75rem; }
+  .pdf-eigene-titel { margin: 0 0 0.25rem; font-weight: 600; }
+  .pdf-kurzliste { list-style: none; padding: 0; margin: 0.5rem 0; }
+  /* Box questions, template box card, lines "nur hier" per page, switch without template (T9) */
+  .pdf-kasten-karte { margin: 0 0 0.75rem; }
+  .pdf-kasten-karte .kasten-antwort, .pdf-kasten-karte .kasten-zurueck { display: block; width: 100%; margin: 0.25rem 0; text-align: left; }
+  .pdf-kasten-vorschau { position: absolute; box-sizing: border-box; border: 3px dashed var(--akzent); pointer-events: none; }
+  .pdf-nur-hier { position: absolute; top: 0; left: 0; padding: 0 0.3rem; font-size: 0.75rem; line-height: 1.4;
+    background: var(--flaeche); color: var(--text); border: 1px solid var(--linie); }
+  .pdf-linie { position: absolute; left: 0; right: 0; z-index: 5; min-height: 48px; margin: 0; padding: 0;
+    transform: translateY(-50%); background: transparent; border: 0; cursor: ns-resize; touch-action: none; }
+  .pdf-linie::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 3px dashed var(--akzent); }
+  .pdf-linie-wort { position: absolute; right: 0; top: 50%; transform: translateY(-50%); padding: 0.1rem 0.4rem;
+    font-size: 0.8rem; background: var(--flaeche); color: var(--text); border: 1px solid var(--akzent); border-radius: var(--radius); }
+  .pdf-linie:focus-visible { outline: 3px solid var(--akzent); }
+  .pdf-neu-gelesen { padding: 0.6rem 0.8rem; background: var(--warn-grund); color: var(--text); border-left: 4px solid var(--warn); }
+  .pdf-vorlage-wechsel { margin: 1.5rem 0 1rem; }
+  .pdf-original-fenster { position: absolute; z-index: 4; overflow: hidden; pointer-events: none; }
+  .pdf-original-fenster > img { position: absolute; max-width: none !important; opacity: 0.85; }
+  .pdf-original-fenster > span { position: absolute; right: 0; bottom: 0; padding: 0 0.3rem; font-size: 0.7rem; background: var(--warn); color: var(--flaeche); }
+  /* Tool box "Bearbeiten": right of the pages, scrolls along; above the pages on narrow screens */
+  .pdf-arbeit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); gap: 1.25rem; align-items: start; }
+  .pdf-haupt { min-width: 0; }
+  .pdf-arbeit:has(> .pdf-werkzeug[hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .pdf-werkzeug { position: sticky; top: calc(var(--kopf-hoehe, 76px) + var(--aufgabe-hoehe, 0px) + 0.5rem);
+    max-height: calc(100vh - var(--kopf-hoehe, 76px) - var(--aufgabe-hoehe, 0px) - 1rem); overflow-y: auto;
+    border: 1px solid var(--linie); border-left: 6px solid var(--akzent); border-radius: var(--radius);
+    background: var(--flaeche); padding: 0.75rem 1rem; }
+  .pdf-werkzeug { font-size: 0.9rem; }
+  .pdf-werkzeug h2 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+  .pdf-werkzeug__satz { margin: 0 0 0.5rem; font-weight: 600; font-size: 0.9rem; }
+  .pdf-werkzeug .legende-bahn h3, .pdf-werkzeug__teil h3 { font-size: 0.95rem; }
+  .pdf-werkzeug .legende-liste li { font-size: 0.85rem; }
+  .pdf-werkzeug__teil { border-top: 1px solid var(--linie); padding-top: 0.5rem; margin-top: 0.5rem; }
+  .pdf-werkzeug__teil h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+  .pdf-werkzeug__teil p { margin: 0 0 0.4rem; }
+  @media (max-width: 1200px) {
+    .pdf-arbeit { grid-template-columns: minmax(0, 1fr); }
+    .pdf-werkzeug { position: static; max-height: none; order: -1; }
+  }
+</style>
+{% if ablauf is defined and ablauf %}<div class="ablauf-zeile">{% include "_ablauf.html" %}<div class="ablauf-zeile__inhalt">{% endif %}
+<p><a href="/dokumente/{{ dok.dokument_id }}">← Zurück zum Bericht</a></p>
+<h1>Geschwärztes PDF prüfen</h1>
+{% if muster %}
+<p class="klein">Musterbericht zum Anlernen – er geht nie an Claude.</p>
+{% else %}
+<p class="klein">{{ kunde.kunden_id }} · {{ kunde.vorname }} {{ kunde.nachname }}</p>
+{% endif %}
+<div id="pdf" data-dokument="{{ dok.dokument_id }}" data-kunde="{{ kunde.kunden_id }}" data-kunde-name="{{ kunde.vorname }} {{ kunde.nachname }}">
+  <p>Die Prüfseite wird geladen.</p>
+</div>
+{% set pdf = PDF_ZUSTAND(dok.dokument_id) %}
+{% if pdf.status == "freigegeben" %}
+{# The page script moves this block right below its done line ("Freigegeben am ... – hier ist nichts mehr zu tun."). #}
+<section class="karte" id="pdf-zurueckziehen">
+  <p>Falls etwas falsch war: Freigabe zurückziehen.</p>
+  <p class="klein">Ein freigegebenes PDF ist gesperrt, damit Claude nie etwas anderes liest als das, was du geprüft hast. Wenn du etwas ändern musst, ziehst du die Freigabe zurück.</p>
+  <form method="post" action="/dokumente/{{ dok.dokument_id }}/freigabe-zurueckziehen" class="inline"
+        onsubmit="return confirm('Freigabe zurückziehen? Das PDF verschwindet aus dem Ordner für Claude, der Bericht ist wieder bearbeitbar. Falls Claude ihn schon gelesen hat, passt seine Auswertung evtl. nicht mehr zu deiner Änderung.');">
+    <button type="submit" class="zweitrangig">Freigabe zurückziehen</button>
+  </form>
+</section>
+{% else %}
+{% include "_bericht_entfernen.html" %}
+{% endif %}
+<noscript>Bitte aktiviere JavaScript, um das geschwärzte PDF zu prüfen.</noscript>
+{% if ablauf is defined and ablauf %}</div></div>{% endif %}
+{% endblock %}
+{% block skripte %}<script src="/static/fund_karten.js{{ V }}"></script><script src="/static/kasten_fragen.js{{ V }}"></script><script src="/static/legende.js{{ V }}"></script><script src="/static/pdf_pruefung.js{{ V }}"></script>{% endblock %}

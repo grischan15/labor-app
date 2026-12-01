@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% block hilfe_anker %}was-claude-bekommt{% endblock %}
+{% block titel %}Einheiten &amp; Grenzwerte – {{ MARKE.app_name }}{% endblock %}
+{% block inhalt %}
+<h1>Einheiten &amp; Grenzwerte</h1>
+<p><strong>Was du tust:</strong> Meist nichts. Die App lernt beim Übergeben an Claude selbst, welche Einheit und welchen
+  Referenzbereich ein Labor bei einem Parameter druckt. Hier trägst du nur nach, was sie nicht kennt, oder korrigierst
+  etwas Falsches.</p>
+<p class="klein"><strong>Warum:</strong> Die App prüft jede Einheit im Bericht. Kennt sie eine nicht, fragt sie bei jedem
+  Bericht nach. Was hier steht, merkt sie sich. Für die Bewertung zählt allein der Grenzwert aus dem Bericht; die Tabelle
+  hier fängt nur Lesefehler ab und rechnet Einheiten um. Auf dieser Seite gehört nichts zu einem einzelnen Kunden:
+  Datumsangaben und Texte über 80 Zeichen nimmt sie nicht an.</p>
+
+<section class="karte">
+  <h2>Parameter-Tabelle</h2>
+  <p class="klein">So kennt die App jeden Parameter: Namen, übliche Einheiten, Standard-Einheit und Umrechnung. Tippe auf
+    eine Zeile, um sie zu öffnen. {{ gesamt }} Parameter.</p>
+  <form method="get" action="/einheiten" class="zeile-formular" role="search">
+    <label for="suche">Suche nach Name</label>
+    <input id="suche" type="text" name="q" value="{{ q }}" placeholder="z. B. Ferritin">
+    <button type="submit" class="zweitrangig">Suchen</button>
+    {% if q %}<a href="/einheiten">alle zeigen</a>{% endif %}
+  </form>
+  {% for z in zeilen %}
+  <details class="einheiten-vorlage">
+    <summary>
+      <span class="vorlage-name">{{ z.titel }}</span>
+      <span class="klein">Standard: {{ z.standard }}</span>
+      <span class="klein">{{ "geändert" if z.eigen else "ausgeliefert" }}</span>
+    </summary>
+    <form method="post" action="/einheiten/parameter">
+      <input type="hidden" name="id" value="{{ z.id }}">
+      <p><label for="namen-{{ z.id }}">Namen (einer pro Zeile)</label><br>
+        <textarea id="namen-{{ z.id }}" name="namen" rows="3" required>{{ z.namen }}</textarea></p>
+      <p><label for="einh-{{ z.id }}">Übliche Einheiten (mit Leerzeichen getrennt)</label><br>
+        <input id="einh-{{ z.id }}" type="text" name="einheiten" value="{{ z.einheiten }}" required></p>
+      <p><label for="std-{{ z.id }}">Standard-Einheit</label><br>
+        <input id="std-{{ z.id }}" type="text" name="standard" value="{{ z.standard }}" required></p>
+      <p><label for="fak-{{ z.id }}">Umrechnung in die Standard-Einheit (eine pro Zeile, z. B. mmol/l = 0,0555)</label><br>
+        <textarea id="fak-{{ z.id }}" name="faktoren" rows="2">{{ z.faktoren }}</textarea></p>
+      <p><label for="von-{{ z.id }}">Plausibel von</label>
+        <input id="von-{{ z.id }}" type="text" name="von" value="{{ z.von }}" size="8">
+        <label for="bis-{{ z.id }}">bis</label>
+        <input id="bis-{{ z.id }}" type="text" name="bis" value="{{ z.bis }}" size="8"></p>
+      <p><label for="quelle-{{ z.id }}">Quelle</label><br>
+        <input id="quelle-{{ z.id }}" type="text" name="quelle" value="{{ z.quelle }}" maxlength="80"></p>
+      <button type="submit">Speichern</button>
+    </form>
+    <form method="post" action="/einheiten/parameter/aktion" class="zeile-formular">
+      <input type="hidden" name="id" value="{{ z.id }}">
+      {% if z.zuruecksetzbar %}<button type="submit" name="aktion" value="zuruecksetzen" class="zweitrangig">Auf Auslieferung zurücksetzen</button>{% endif %}
+      <button type="submit" name="aktion" value="loeschen" class="textknopf param-loeschen" data-titel="{{ z.titel }}" data-eigen="{{ 'ja' if z.eigen and not z.zuruecksetzbar else '' }}">löschen</button>
+    </form>
+    <p class="klein"><strong>Was passiert:</strong> „löschen“ blendet den Parameter aus, die App kennt ihn dann nicht mehr. {% if z.zuruecksetzbar %}„Auf Auslieferung zurücksetzen“ verwirft deine Änderungen an diesem Parameter, er gilt wieder wie geliefert.{% endif %} <strong>Warum:</strong> Ohne Parameter prüft die App bei ihm weder Einheit noch Plausibilität.</p>
+  </details>
+  {% else %}
+  <p>Kein Parameter gefunden.</p>
+  {% endfor %}
+
+  {% if ausgeblendet %}
+  <details class="einheiten-vorlage">
+    <summary><span class="vorlage-name">Ausgeblendete Parameter</span> <span class="klein">{{ ausgeblendet | length }}</span></summary>
+    {% for a in ausgeblendet %}
+    <form method="post" action="/einheiten/parameter/aktion" class="zeile-formular">
+      <input type="hidden" name="id" value="{{ a.id }}">
+      <span>{{ a.titel }}</span>
+      <button type="submit" name="aktion" value="zuruecksetzen" class="zweitrangig">Auf Auslieferung zurücksetzen</button>
+    </form>
+    {% endfor %}
+  </details>
+  {% endif %}
+
+  <details class="einheiten-vorlage">
+    <summary><span class="vorlage-name">Neuer Parameter</span></summary>
+    <form method="post" action="/einheiten/parameter">
+      <input type="hidden" name="neu" value="1">
+      <p><label for="neu-namen">Namen (einer pro Zeile, so wie das Labor sie druckt)</label><br>
+        <textarea id="neu-namen" name="namen" rows="3" required></textarea></p>
+      <p><label for="neu-id">Kennung (leer lassen, dann bildet die App sie aus dem ersten Namen)</label><br>
+        <input id="neu-id" type="text" name="id" placeholder="z. B. vitamin_d"></p>
+      <p><label for="neu-einh">Übliche Einheiten (mit Leerzeichen getrennt)</label><br>
+        <input id="neu-einh" type="text" name="einheiten" required placeholder="ng/ml nmol/l"></p>
+      <p><label for="neu-std">Standard-Einheit</label><br>
+        <input id="neu-std" type="text" name="standard" required></p>
+      <p><label for="neu-fak">Umrechnung (eine pro Zeile, z. B. nmol/l = 0,4)</label><br>
+        <textarea id="neu-fak" name="faktoren" rows="2"></textarea></p>
+      <p><label for="neu-von">Plausibel von</label> <input id="neu-von" type="text" name="von" size="8">
+        <label for="neu-bis">bis</label> <input id="neu-bis" type="text" name="bis" size="8"></p>
+      <p><label for="neu-quelle">Quelle</label><br>
+        <input id="neu-quelle" type="text" name="quelle" maxlength="80"></p>
+      <button type="submit">Parameter anlegen</button>
+    </form>
+  </details>
+</section>
+
+<section class="karte">
+  <h2>Eigene Einheiten</h2>
+  <p class="klein">Einheiten, die in deinen Berichten vorkommen, die die App aber nicht von Haus aus kennt.</p>
+  {% if eigene %}
+  <ul class="chips">
+    {% for e in eigene %}
+    <li>
+      <form method="post" action="/einheiten/eigene" class="inline">
+        <strong>{{ e }}</strong>
+        <input type="hidden" name="einheit" value="{{ e }}">
+        <button type="submit" name="aktion" value="entfernen" class="textknopf" aria-label="{{ e }} entfernen">entfernen</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Du hast noch keine eigenen Einheiten eingetragen.</p>
+  {% endif %}
+  <p class="klein"><strong>Was passiert bei „entfernen“:</strong> Die App kennt die Einheit dann nicht mehr und meldet sie bei jedem Bericht als Prüfpunkt. <strong>Warum:</strong> Eine Einheit, die sie nicht kennt, kann sie nicht prüfen.</p>
+  <form method="post" action="/einheiten/eigene" class="zeile-formular">
+    <label for="neue-einheit">Neue Einheit</label>
+    <input id="neue-einheit" type="text" name="einheit" maxlength="30" required placeholder="z. B. Kopien/ml">
+    <button type="submit" name="aktion" value="hinzufuegen">Hinzufügen</button>
+  </form>
+</section>
+
+<section class="karte">
+  <h2>Gemerkt je Labor-Vorlage</h2>
+  <p class="klein">Jede Vorlage hat eine eigene Zeile. Kommt ein neues Labor dazu, erscheint es hier automatisch. Tippe
+    auf eine Zeile, um sie aufzuklappen. Ein Eintrag macht den Vorschlag bei „Einheit fehlt“; „hat keine Einheit“ lässt
+    die Nachfrage ganz weg.</p>
+  <p class="klein"><strong>Was passiert bei „vergessen“:</strong> Beim nächsten Bericht dieser Vorlage fragt die App wieder nach der Einheit, bei einem Referenzbereich vergleicht sie ihn nicht mehr mit dem Bericht. <strong>Warum:</strong> Ein falsch gemerkter Wert würde sonst bei jedem Bericht stillschweigend gelten.</p>
+  {% for v in vorlagen %}
+  {% set parameter = (v.einheiten.keys() | list) + (v.ohne_einheit | reject("in", v.einheiten.keys()) | list) %}
+  <details class="einheiten-vorlage">
+    <summary>
+      <span class="vorlage-name">{{ v.name }}</span>
+      <span class="klein">{{ v.labor }}</span>
+      <span class="klein">{{ parameter | length }} Einheiten, {{ v.referenzen | length }} Referenzbereiche gemerkt</span>
+    </summary>
+    {% if parameter %}
+    <table class="liste">
+      <thead><tr><th>Parameter</th><th>Gemerkte Einheit</th><th>Ändern</th></tr></thead>
+      <tbody>
+      {% for p in parameter %}
+      <tr>
+        <td>{{ p }}</td>
+        <td>{{ v.einheiten.get(p, "–") }}</td>
+        <td>
+          <form method="post" action="/einheiten/vorlage" class="zeile-formular">
+            <input type="hidden" name="vorlage" value="{{ v.name }}">
+            <input type="hidden" name="parameter" value="{{ p }}">
+            <label><input type="checkbox" name="ohne" value="1" {% if p in v.ohne_einheit %}checked{% endif %}> hat keine Einheit</label>
+            <button type="submit" name="aktion" value="haken" class="zweitrangig">Speichern</button>
+            {% if p in v.einheiten %}<button type="submit" name="aktion" value="entfernen" class="textknopf">vergessen</button>{% endif %}
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="klein">Für diese Vorlage sind noch keine Einheiten gemerkt.</p>
+    {% endif %}
+    <h3>Referenzbereiche</h3>
+    <p class="klein">Der Bereich, den dieses Labor bei einem Parameter druckt. Die App vergleicht ihn mit dem Bericht und
+      meldet es, wenn er anders aussieht.</p>
+    {% if v.referenzen %}
+    <table class="liste">
+      <thead><tr><th>Parameter</th><th>Gemerkter Bereich</th><th>Ändern</th></tr></thead>
+      <tbody>
+      {% for p, r in v.referenzen.items() %}
+      <tr>
+        <td>{{ p }}</td>
+        <td>{{ r }}</td>
+        <td>
+          <form method="post" action="/einheiten/vorlage" class="zeile-formular">
+            <input type="hidden" name="vorlage" value="{{ v.name }}">
+            <input type="hidden" name="parameter" value="{{ p }}">
+            <input type="text" name="text" value="{{ r }}" maxlength="80" aria-label="Bereich für {{ p }}">
+            <button type="submit" name="aktion" value="referenz" class="zweitrangig">Speichern</button>
+            <button type="submit" name="aktion" value="referenz_vergessen" class="textknopf">vergessen</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="klein">Für diese Vorlage ist noch kein Referenzbereich gemerkt.</p>
+    {% endif %}
+    <form method="post" action="/einheiten/vorlage" class="zeile-formular">
+      <input type="hidden" name="vorlage" value="{{ v.name }}">
+      <label for="ref-p-{{ loop.index }}">Parameter</label>
+      <input id="ref-p-{{ loop.index }}" type="text" name="parameter" required>
+      <label for="ref-t-{{ loop.index }}">Referenzbereich</label>
+      <input id="ref-t-{{ loop.index }}" type="text" name="text" required maxlength="80" placeholder="z. B. 30 - 400">
+      <button type="submit" name="aktion" value="referenz" class="zweitrangig">Eintragen</button>
+    </form>
+    <form method="post" action="/einheiten/vorlage" class="zeile-formular">
+      <input type="hidden" name="vorlage" value="{{ v.name }}">
+      <input type="hidden" name="ohne" value="1">
+      <label for="ohne-{{ loop.index }}">Parameter ohne Einheit</label>
+      <input id="ohne-{{ loop.index }}" type="text" name="parameter" required placeholder="z. B. Ratio">
+      <button type="submit" name="aktion" value="haken" class="zweitrangig">Eintragen</button>
+    </form>
+    <h3>Keine Messwerte</h3>
+    <p class="klein">Zeilen mit diesen Namen sind Beurteilungstexte, keine Ergebnisse. Die App hängt sie als Hinweis an
+      das Ergebnis darüber. Entfernst du einen Namen, liest sie die Zeile wieder als Messwert.</p>
+    {% if v.kein_messwert %}
+    <ul class="chips">
+      {% for n in v.kein_messwert %}
+      <li>
+        <form method="post" action="/einheiten/vorlage" class="inline">
+          <strong>{{ n }}</strong>
+          <input type="hidden" name="vorlage" value="{{ v.name }}">
+          <input type="hidden" name="parameter" value="{{ n }}">
+          <button type="submit" name="aktion" value="kein_messwert_entfernen" class="textknopf" aria-label="{{ n }} entfernen">entfernen</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="klein">Für diese Vorlage ist noch kein Name als „Ist kein Messwert“ gemerkt.</p>
+    {% endif %}
+  </details>
+  {% else %}
+  <p>Es gibt noch keine gespeicherte Vorlage.</p>
+  {% endfor %}
+</section>
+
+<dialog id="param-loeschen-fenster" class="wz-dialog" aria-labelledby="param-loeschen-titel">
+  <p class="wz-dialog-titel" id="param-loeschen-titel">Parameter löschen?</p>
+  <p id="param-loeschen-name"><strong></strong></p>
+  <p><strong>Was passiert:</strong> Die App kennt diesen Parameter dann nicht mehr. Sie prüft bei ihm weder Einheit noch Plausibilität und rechnet nichts um. Weiter unten holst du ihn in der Liste der ausgeblendeten Parameter zurück<span id="param-loeschen-eigen">; ein selbst angelegter Parameter ist danach endgültig weg</span>.</p>
+  <p><strong>Warum die Rückfrage:</strong> Ein gelöschter Parameter fällt in keinem Bericht mehr auf, auch nicht bei einem Lesefehler.</p>
+  <p>
+    <button type="button" id="param-loeschen-ja">Ja, löschen</button>
+    <button type="button" id="param-loeschen-nein" class="zweitrangig">Abbrechen</button>
+  </p>
+</dialog>
+<script>
+  (function () {
+    var fenster = document.getElementById("param-loeschen-fenster");
+    if (!fenster || !fenster.showModal) return;
+    var ziel = null;
+    document.querySelectorAll(".param-loeschen").forEach(function (knopf) {
+      knopf.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ziel = knopf.form;
+        fenster.querySelector("#param-loeschen-name strong").textContent = knopf.dataset.titel || "";
+        document.getElementById("param-loeschen-eigen").hidden = !knopf.dataset.eigen;
+        fenster.showModal();
+        document.getElementById("param-loeschen-nein").focus();  // the safe choice has the focus
+      });
+    });
+    document.getElementById("param-loeschen-nein").addEventListener("click", function () { ziel = null; fenster.close(); });
+    document.getElementById("param-loeschen-ja").addEventListener("click", function () {
+      if (!ziel) return;
+      var feld = document.createElement("input");
+      feld.type = "hidden"; feld.name = "aktion"; feld.value = "loeschen";
+      ziel.append(feld);
+      fenster.close();
+      ziel.submit();
+    });
+  })();
+</script>
+
+<details class="karte einheiten-vorlage">
+  <summary><span class="vorlage-name">Eingebaute Einheiten</span> <span class="klein">{{ eingebaut | length }} Stück, nur zum Nachlesen</span></summary>
+  <p>{{ eingebaut | join(", ") }}</p>
+</details>
+{% endblock %}

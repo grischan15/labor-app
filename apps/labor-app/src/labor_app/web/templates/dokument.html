@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block hilfe_anker %}tabelle-oder-pdf{% endblock %}
+{% from "_pruefpunkt.html" import karte with context %}
+{% block inhalt %}
+<div class="ablauf-zeile">
+{% include "_ablauf.html" %}
+<div class="ablauf-zeile__inhalt">
+<p><a href="/kunden/{{ kunde.kunden_id }}">← {{ kunde.kunden_id }} · {{ kunde.vorname }} {{ kunde.nachname }}</a></p>
+<h1>Laborbericht <span class="status s-{{ dok.status }}">{{ "Mehrere Vorlagen passen" if mehrdeutig else STATUS_TEXT.get(dok.status, dok.status) }}</span></h1>
+<p class="klein">Vorlage: {{ dok.vorlage or "–" }} · Quelle: {{ "Scan (Texterkennung)" if dok.quelle == "ocr" else dok.quelle }}</p>
+{% if "tabelle" in stand.wege %}
+<section class="hinweis ok" id="fertig-tabelle" role="status">
+  <p><strong>{% if stand.freigegeben_am.tabelle %}Freigegeben am {{ stand.freigegeben_am.tabelle }}{% else %}Freigegeben{% endif %} – hier ist nichts mehr zu tun.</strong></p>
+  <p><a class="knopf" href="/kunden/{{ kunde.kunden_id }}">Zurück zum Kunden</a></p>
+  <form method="post" action="/dokumente/{{ dok.dokument_id }}/freigabe-zurueckziehen" class="inline"
+        onsubmit="return confirm('Freigabe zurückziehen? Die Datei verschwindet aus dem Ordner für Claude, der Bericht ist wieder bearbeitbar. Falls Claude ihn schon gelesen hat, passt seine Auswertung evtl. nicht mehr zu deiner Änderung.');">
+    <input type="hidden" name="weg" value="tabelle">
+    <p class="klein">Falls etwas falsch war: Freigabe zurückziehen.</p>
+    <button type="submit" class="zweitrangig">Freigabe zurückziehen</button>
+  </form>
+</section>
+{% endif %}
+{% if dok.status not in ("fehler", "neu") %}
+<div class="zwei-wege">
+  <section class="karte" id="weg-pdf">
+    <h2>Als geschwärztes PDF an Claude</h2>
+    <p><span class="status s-{{ pdf.status }}">{{ PDF_STATUS_TEXT.get(pdf.status, pdf.status) }}</span></p>
+    <p class="klein">Der ganze Bericht als Bild, nur Persönliches ist schwarz. Grafiken bleiben.</p>
+    {% if pdf.status == "freigegeben" %}
+    <p class="klein">Datei für Claude: {{ pdf.ausgabe }}</p>
+    <a class="knopf zweitrangig-link" href="/dokumente/{{ dok.dokument_id }}/pdf">PDF ansehen</a>
+    <p class="klein">Ein freigegebenes PDF ist gesperrt, damit Claude nie etwas anderes liest als das, was du geprüft hast. Wenn du etwas ändern musst, ziehst du die Freigabe zurück.</p>
+    <form method="post" action="/dokumente/{{ dok.dokument_id }}/freigabe-zurueckziehen" class="inline"
+          onsubmit="return confirm('Freigabe zurückziehen? Das PDF verschwindet aus dem Ordner für Claude, der Bericht ist wieder bearbeitbar. Falls Claude ihn schon gelesen hat, passt seine Auswertung evtl. nicht mehr zu deiner Änderung.');">
+      <input type="hidden" name="weg" value="pdf">
+      <button type="submit" class="zweitrangig">Freigabe zurückziehen</button>
+    </form>
+    {% elif pdf.status in ("pruefen", "bereit") %}
+    <a class="knopf" href="/dokumente/{{ dok.dokument_id }}/pdf">PDF prüfen</a>
+    <a class="knopf zweitrangig-link" href="/dokumente/{{ dok.dokument_id }}/schwaerzen">Schwärzen anpassen</a>
+    {% elif pdf_aufgabe == "keine_vorlage" %}
+    <p><strong>Für dieses Labor gibt es noch keine Schwärz-Vorlage.</strong> Such dir einen Weg aus.</p>
+    <div class="pdf-wahl" id="pdf-wahl">
+      <p class="klein"><strong>Warum:</strong> Mit einer Vorlage erkennt die App das Labor bei jedem künftigen Bericht von selbst. Du lernst sie einmal an und sparst die Arbeit danach.</p>
+      <p class="klein"><strong>Was passiert:</strong> Du zeigst am Bericht, was schwarz wird. Die App speichert das als Vorlage für dieses Labor. Es geht nichts an Claude, erst nach deiner Freigabe.</p>
+      <a class="knopf" href="/dokumente/{{ dok.dokument_id }}/schwaerzen">Vorlage für dieses Labor anlernen</a>
+    </div>
+    {% if not muster %}
+    <div class="pdf-wahl" id="pdf-ohne">
+      <p class="klein"><strong>Warum:</strong> Kommt von diesem Labor nur dieser eine Bericht, lohnt sich keine Vorlage. Du schwärzt dann nur hier, und die App legt nichts für später ab.</p>
+      <p class="klein"><strong>Was passiert:</strong> Die App legt keine Vorlage an und ändert keine. Du zeigst im Assistenten, was schwarz wird, und prüfst danach jede Seite. Es geht nichts an Claude, erst nach deiner Freigabe.</p>
+      <button type="button" class="zweitrangig" data-ohne-vorlage="{{ dok.dokument_id }}">Nur diesen Bericht schwärzen (ohne Vorlage)</button>
+    </div>
+    {% endif %}
+    <p class="hinweis fehler" id="pdf-wahl-fehler" role="alert" hidden></p>
+    {% elif pdf_aufgabe == "mehrere" %}
+    <p><strong>Mehrere Schwärz-Vorlagen passen zu diesem Bericht.</strong> Die App nimmt keine davon von selbst, weil sie sonst vielleicht falsch schwärzt.</p>
+    <div class="pdf-wahl" id="pdf-wahl">
+      <p class="klein"><strong>Warum:</strong> Du kennst das Labor. Nimmst du die falsche Vorlage, schwärzt die App an der falschen Stelle. Du prüfst danach jede Seite, bevor etwas an Claude geht.</p>
+      <p class="klein"><strong>Was passiert:</strong> Die App schwärzt den Bericht nach der Vorlage, die du hier wählst. Es geht nichts an Claude, erst nach deiner Freigabe.</p>
+      {% for name in pdf_passende or [] %}
+      <p><strong>{{ name }}</strong></p>
+      <button type="button" data-vorlage-waehlen="{{ name }}" data-dokument="{{ dok.dokument_id }}">Diese nehmen</button>
+      {% endfor %}
+    </div>
+    {% if not muster %}
+    <div class="pdf-wahl" id="pdf-ohne">
+      <p class="klein"><strong>Warum:</strong> Passt keine davon, schwärzt du nur diesen Bericht von Hand. Die App legt dabei keine Vorlage an und ändert keine.</p>
+      <p class="klein"><strong>Was passiert:</strong> Du zeigst im Assistenten, was schwarz wird, und prüfst danach jede Seite. Es geht nichts an Claude, erst nach deiner Freigabe.</p>
+      <button type="button" class="zweitrangig" data-ohne-vorlage="{{ dok.dokument_id }}">Ohne Vorlage</button>
+    </div>
+    {% endif %}
+    <p class="hinweis fehler" id="pdf-wahl-fehler" role="alert" hidden></p>
+    {% else %}
+    <form method="post" action="/dokumente/{{ dok.dokument_id }}/pdf/start" class="inline">
+      <button type="submit">PDF vorbereiten</button>
+    </form>
+    <p class="klein"><strong>Was passiert:</strong> Die App schwärzt den Bericht nach der Schwärz-Vorlage dieses Labors oder führt dich durchs Anlernen. Es geht noch nichts an Claude, erst nach deiner Freigabe.</p>
+    {% endif %}
+  </section>
+  <section class="karte" id="weg-tabelle">
+    <h2>Als Tabelle an Claude</h2>
+    <p><span class="status s-{{ dok.status }}">{{ "Mehrere Vorlagen passen" if mehrdeutig else STATUS_TEXT.get(dok.status, dok.status) }}</span></p>
+    <p class="klein">Nur die Werte des Berichts, als Text. Grafiken gehen nur mit, wenn die Vorlage sie als Grafik-Bereich nennt.</p>
+    {% if dok.status == "freigegeben" %}
+    <p class="klein">Ein freigegebener Bericht ist gesperrt, damit Claude nie etwas anderes liest als das, was du geprüft hast. Wenn du etwas ändern musst, ziehst du die Freigabe oben zurück.</p>
+    {% elif dok.status != "vorlage_fehlt" %}
+    <p class="klein"><strong>Warum erst auf Knopfdruck:</strong> Die Prüfpunkte gehören nur zum Tabellen-Weg. Nimmst du das PDF, brauchst du sie nicht.</p>
+    <button type="button" id="tabelle-zeigen" data-dokument="{{ dok.dokument_id }}">Tabelle prüfen</button>
+    {% endif %}
+  </section>
+</div>
+{% endif %}
+<div id="tabelle-bereich"{% if dok.status not in ("freigegeben", "fehler", "neu", "vorlage_fehlt") %} hidden{% endif %}>
+{% if dok.vorlage and dok.status not in ("fehler", "neu", "vorlage_fehlt", "freigegeben") %}
+<p><a class="knopf zweitrangig-link" href="/dokumente/{{ dok.dokument_id }}/anlernen">Vorlage bearbeiten (Seiten, Kopf/Fuß, Datum)</a></p>
+{% endif %}
+</div>
+
+{% if dok.status in ("fehler", "neu") %}
+<section class="karte">
+  <h2>{{ "Der Bericht konnte nicht eingelesen werden" if dok.status == "fehler" else "Der Bericht wird noch eingelesen" }}</h2>
+  <p>{% if dok.status == "fehler" %}Die PDF-Datei war nicht lesbar. Bitte die Datei prüfen und beim Kunden erneut hochladen.
+     {% else %}Bitte die Seite gleich neu laden.{% endif %}</p>
+  <p><a class="knopf" href="/kunden/{{ kunde.kunden_id }}">Zurück zum Kunden</a></p>
+</section>
+{% elif dok.status == "vorlage_fehlt" %}
+<section class="karte">
+  {% if mehrdeutig %}
+  <h2>Mehrere Vorlagen passen</h2>
+  <p>Mehrere Vorlagen erkennen diesen Bericht. Die App nimmt keine davon, weil sie sonst vielleicht falsch abschneidet.</p>
+  <p><strong>Was du tust:</strong> Willst du die doppelte Vorlage entfernen, lösche sie unter „Vorlagen“ (sie kommt in den Papierkorb). Oder lerne die Vorlage neu an. Danach klick „Erneut nach bekannter Vorlage suchen“.</p>
+  <a class="knopf" href="/dokumente/{{ dok.dokument_id }}/anlernen">Vorlage neu anlernen</a>
+  {% else %}
+  <h2>Dieses Labor ist noch unbekannt</h2>
+  <p>Zeig einmal, welche Teile des Berichts übernommen werden. Danach erkennt die App das Labor automatisch.</p>
+  <a class="knopf" href="/dokumente/{{ dok.dokument_id }}/anlernen">Labor anlernen</a>
+  {% endif %}
+  <form method="post" action="/dokumente/{{ dok.dokument_id }}/auswerten" class="inline">
+    <button type="submit" class="zweitrangig">Erneut nach bekannter Vorlage suchen</button>
+  </form>
+  <p class="klein">Hast du inzwischen eine Vorlage angelernt oder eine doppelte gelöscht, liest die App den Bericht damit neu. Es geht dabei nichts an Claude.</p>
+</section>
+{% else %}
+<div id="tabelle-inhalt" class="tabelle-bereich"{% if dok.status != "freigegeben" %} hidden{% endif %}>
+
+{% if dok.vorlage and not VORLAGE_EXISTIERT(dok.vorlage) %}
+<p class="klein hinweis">Vorlage gelöscht, dieser Bericht nutzt seine gespeicherte Fassung.</p>
+{% endif %}
+
+{% if funde %}
+<section class="karte" id="pruefpunkte">
+  <h2>Prüfpunkte</h2>
+  {% if freigabe_fehler %}<p class="hinweis fehler" role="alert">{{ freigabe_fehler }}</p>{% endif %}
+  {% if funde_vorlage %}
+  <h3>{{ PP_GRUPPEN_TITEL.vorlage }}</h3>
+  <p class="klein">{{ PP_GRUPPEN_WARUM.vorlage }}</p>
+  <ul class="funde">
+    {% for f in funde_vorlage %}{{ karte(f, dok, "dokument") }}{% endfor %}
+  </ul>
+  {% endif %}
+  {% if funde_bericht %}
+  <h3>{{ PP_GRUPPEN_TITEL.bericht }}</h3>
+  <p class="klein">{{ PP_GRUPPEN_WARUM.bericht }}</p>
+  <ul class="funde">
+    {% for f in funde_bericht %}{{ karte(f, dok, "dokument") }}{% endfor %}
+  </ul>
+  {% endif %}
+  {% if funde_akzeptiert %}
+  <details class="akzeptiert">
+    <summary>In der Vorlage als passend markiert ({{ funde_akzeptiert|length }})</summary>
+    <ul class="funde">
+      {% for f in funde_akzeptiert %}{{ karte(f, dok, "dokument") }}{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if grafiken %}
+<section class="karte" id="grafiken">
+  <h2>Grafiken für Claude ({{ grafiken|length }})</h2>
+  <p class="klein">Diese Bilder legt die App bei der Freigabe neben die Tabelle. Sieh sie dir an: Claude sieht genau das. Die App hat sie vorher auf Namen, Geburtsdatum und Nummern geprüft. Steht doch etwas Persönliches darin, deck die Stelle in „Labor anlernen“ Schritt 3 ab.</p>
+  {% for g in grafiken %}
+  <figure class="grafik">
+    <img src="{{ g.bild }}" alt="Grafik {{ g.n }}: {{ g.titel }}" class="ausschnitt">
+    <figcaption class="klein">Grafik {{ g.n }}: {{ g.titel }} · Seite {{ g.seite }}</figcaption>
+  </figure>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% include "_vergleich.html" %}
+{% if freigabe_fehler %}<p class="hinweis fehler" id="freigabe-fehler">Nicht übergeben: {{ freigabe_fehler }}</p>{% endif %}
+<datalist id="einheiten">{% for e in EINHEITEN %}<option value="{{ e }}">{% endfor %}</datalist>
+</div>
+{% endif %}
+{% if not stand.freigegeben %}
+<section class="karte" id="entfernen">
+  <h2>Falscher Kunde?</h2>
+  {% if abgleich.hat_seiten %}
+  <p class="kunden-abgleich {% if abgleich.name and abgleich.geburtsdatum %}kunden-abgleich--ok{% else %}kunden-abgleich--warn{% endif %}">
+    Im Bericht gefunden: Name von {{ kunde.vorname }} {{ kunde.nachname }} {% if abgleich.name %}✓ ja{% else %}✗ nein{% endif %} ·
+    Geburtsdatum {% if abgleich.geburtsdatum %}✓ ja{% else %}✗ nein{% endif %}.
+    {% if not (abgleich.name and abgleich.geburtsdatum) %}Schau dir den Kopf unten an: Gehört der Bericht zu diesem Kunden?{% endif %}
+  </p>
+  <figure class="kunden-abgleich__bild">
+    <img src="/dokumente/{{ dok.dokument_id }}/kopf.png" alt="Oberer Teil von Seite 1. Grün umrahmt: wo die App Name und Geburtsdatum dieses Kunden gefunden hat.">
+    <figcaption class="klein">Seite 1, oberer Teil. Grün umrahmt: wo die App Name und Geburtsdatum von {{ kunde.kunden_id }} gefunden hat.</figcaption>
+  </figure>
+  {% endif %}
+  <p class="klein"><strong>Was passiert:</strong> „Bericht entfernen“ löscht diesen Bericht aus der App, mit allem, was du daran geprüft hast. Ein PDF, das du selbst in den Kundenordner gelegt hast, bleibt, wie es ist. Hast du den Bericht in die App gezogen, löscht sie auch die Kopie, die sie dafür im Kundenordner abgelegt hat. <strong>Warum:</strong> Zum Beispiel, wenn du ihn beim falschen Kunden eingelesen hast. Die App schwärzt nur Name und Geburtsdatum von {{ kunde.kunden_id }}. Lies ihn danach beim richtigen Kunden ein.</p>
+  <button type="button" class="zweitrangig" data-bericht-entfernen="{{ dok.dokument_id }}">Bericht entfernen</button>
+</section>
+{% include "_bericht_entfernen.html" %}
+{% else %}
+<p class="klein" id="entfernen">Ein freigegebener Bericht lässt sich nicht entfernen. Zieh zuerst die Freigabe zurück.</p>
+{% endif %}
+</div>
+</div>
+{% endblock %}
+{% block skripte %}<script>
+(function () {
+  // A form on this page (e.g. "PDF vorbereiten", reading may take a while) sends once: its button is locked after the
+  // click. Set after the event so the button's own value still goes along; a cancelled submit leaves it usable.
+  document.querySelectorAll("form").forEach(function (f) {
+    f.addEventListener("submit", function (event) {
+      setTimeout(function () {
+        if (event.defaultPrevented) return;
+        f.querySelectorAll("button:not([type=button])").forEach(function (b) { b.disabled = true; b.setAttribute("aria-busy", "true"); });
+      }, 0);
+    });
+  });
+  window.addEventListener("pageshow", function () {  // back button: the page comes from the cache, unlock it
+    document.querySelectorAll("form button[aria-busy=true]").forEach(function (b) { b.disabled = false; b.setAttribute("aria-busy", "false"); });
+  });
+})();
+</script><script src="/static/freigabe.js{{ V }}"></script><script src="/static/korrektur.js{{ V }}"></script><script src="/static/tabelle_weg.js{{ V }}"></script><script src="/static/hinweis_bestaetigen.js{{ V }}"></script>
+{% if pdf_aufgabe %}<script>
+(function () {
+  // Report page choice after "PDF vorbereiten": take a fitting template or go on without one.
+  var fehler = document.getElementById("pdf-wahl-fehler");
+  var knoepfe = document.querySelectorAll("[data-ohne-vorlage], [data-vorlage-waehlen]");
+  // While the app works, every choice button is locked: a second click must not start a second request.
+  function sperren(an) { knoepfe.forEach(function (k) { k.disabled = an; k.setAttribute("aria-busy", an ? "true" : "false"); }); }
+  function post(url, daten, weiter) {
+    if (knoepfe.length && knoepfe[0].disabled) return;
+    sperren(true);
+    fehler.hidden = true;
+    fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (a) {
+        if (a.ok) { window.location.href = weiter; return; }
+        var f = a.j && a.j.fehler;
+        fehler.textContent = (Array.isArray(f) && f[0] && f[0].text) || "Das hat nicht geklappt.";
+        fehler.hidden = false;
+        sperren(false);
+      })
+      .catch(function () {
+        fehler.textContent = "Das hat nicht geklappt. Versuche es noch einmal."; fehler.hidden = false; sperren(false);
+      });
+  }
+  document.querySelectorAll("[data-ohne-vorlage]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.dataset.ohneVorlage;
+      post("/api/dokumente/" + id + "/pdf/ohne-vorlage", { uebernehmen: false }, "/dokumente/" + id + "/schwaerzen?modus=ohne");
+    });
+  });
+  document.querySelectorAll("[data-vorlage-waehlen]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      post("/api/dokumente/" + b.dataset.dokument + "/pdf/vorlage-waehlen", { name: b.dataset.vorlageWaehlen },
+        "/dokumente/" + b.dataset.dokument + "/pdf");
+    });
+  });
+})();
+</script>{% endif %}{% endblock %}

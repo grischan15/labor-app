@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block hilfe_anker %}sicherung{% endblock %}
+{% block inhalt %}
+<h1>Sicherung</h1>
+<p><strong>Warum sichern?</strong> Alle Labordaten liegen nur auf diesem Rechner: die Kunden mit ihren Namen, die Berichte und die Vorlagen. Fällt der Rechner aus, sind sie ohne Sicherung weg. Die Sicherung ist eine einzige ZIP-Datei. Sie enthält Namen und Geburtsdaten, deshalb legst du sie nur auf ein lokales Laufwerk, am besten einen USB-Stick oder eine externe Festplatte, nie in einen Cloud-Ordner.</p>
+
+{% if not aktiv %}
+<p class="hinweis fehler">Es gibt keine Einstellungsdatei (Entwicklungsmodus). Sichern und Wiederherstellen sind nur in der installierten App möglich.</p>
+{% else %}
+<section class="karte">
+  <h2>Ziel</h2>
+  <p>{% if ziel %}Gesichert wird nach <code>{{ ziel }}</code>.{% else %}Du hast noch kein Ziel gewählt.{% endif %}</p>
+  <form method="post" action="/sicherung/ziel"><button type="submit">Ordner wählen</button></form>
+</section>
+
+<section class="karte">
+  <h2>Jetzt sichern</h2>
+  <p class="klein">Letzte Sicherung: {% if zuletzt %}{{ zuletzt[:16].replace("T", " ") }}{% else %}noch nie{% endif %}. Die App prüft die Sicherung nach dem Schreiben sofort auf Fehler.</p>
+  <form method="post" action="/sicherung/jetzt"><button type="submit" {% if not ziel %}disabled{% endif %}>Jetzt sichern</button></form>
+</section>
+
+<section class="karte">
+  <h2>Aus Sicherung wiederherstellen</h2>
+  <p class="klein"><strong>Warum die Rückfrage?</strong> Beim Wiederherstellen ersetzt die Sicherung alle aktuellen Labordaten. Damit nichts verloren geht, sichert die App den jetzigen Stand vorher automatisch im Ordner <code>_sicherung</code> neben den Labordaten. Ist die Datei beschädigt, ändert die App nichts.</p>
+  <button type="button" id="wiederherstellen-auf">Aus Sicherung wiederherstellen</button>
+  <dialog id="wiederherstellen-fenster" aria-labelledby="wiederherstellen-titel">
+    <h2 id="wiederherstellen-titel">Wirklich wiederherstellen?</h2>
+    <p>Alle aktuellen Labordaten werden durch die Sicherung ersetzt: Kunden, Berichte, Vorlagen und der Ordner, den Claude sieht. Was du seit dieser Sicherung gemacht hast, ist danach weg, auch neue Auswertungen von Claude. Den jetzigen Stand sichert die App vorher in <code>_sicherung</code>. Dein Kundenarchiv mit den Word-Dateien bleibt unberührt.</p>
+    <form method="post" action="/sicherung/wiederherstellen" class="formular">
+      <button type="submit">Sicherungsdatei wählen und wiederherstellen</button>
+      <button type="button" id="wiederherstellen-zu">Abbrechen</button>
+    </form>
+  </dialog>
+</section>
+<script>
+  (function () {
+    var fenster = document.getElementById("wiederherstellen-fenster");
+    document.getElementById("wiederherstellen-auf").addEventListener("click", function () { fenster.showModal(); });
+    document.getElementById("wiederherstellen-zu").addEventListener("click", function () { fenster.close(); });
+  })();
+</script>
+{% endif %}
+{% endblock %}

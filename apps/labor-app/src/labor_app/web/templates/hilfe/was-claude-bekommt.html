@@ -1,0 +1,58 @@
+<p><strong>Warum:</strong> Nur was die Vorlage ausdrücklich übernimmt, geht an Claude. Wenn du weißt, was in der Datei steht, kannst du sie prüfen und Claudes Auswertung besser einordnen.</p>
+<p><strong>Was du tust:</strong> Vor der Freigabe schaust du dir „Das bekommt Claude – im Vergleich zum Original“ an. Grün umrandet geht an Claude, rot hast du weggelassen, alles ohne Rahmen fällt weg.</p>
+
+<h3>Kopf der Datei</h3>
+<p>Oben steht das Kürzel statt des Namens, dazu Labor, Probendatum, Befunddatum, Alter bei der Probe und Geschlecht. Das Geburtsdatum selbst geht nie an Claude.</p>
+
+<h3>Die Spalten der Tabelle</h3>
+<table class="liste">
+  <thead><tr><th>Spalte</th><th>Was darin steht</th></tr></thead>
+  <tbody>
+    <tr><td>Parameter, Wert, Einheit, Referenz</td><td>so, wie es im Bericht steht</td></tr>
+    <tr><td>Flag</td><td><code>H</code> oder <code>L</code> aus dem Bericht, sonst <code>auffällig</code> bei roter Schrift</td></tr>
+    <tr><td>Abweichung</td><td><code>im Bereich</code> oder das Vielfache der Grenze, z. B. <code>1,10 × OG</code></td></tr>
+    <tr><td>Umgerechnet</td><td>nur zum Vergleich, z. B. <code>4,9 mmol/l</code>, aus dem Wert und der Umrechnungstabelle. Die Bewertung bleibt gegen den Bericht. Referenz und Abweichung werden nicht umgerechnet.</td></tr>
+    <tr><td>Vorwert, Hinweis</td><td>wenn der Bericht sie hat</td></tr>
+  </tbody>
+</table>
+<figure class="hilfe-bild"><a href="/static/hilfe/vorschau-spalten.png" target="_blank"><img src="/static/hilfe/vorschau-spalten.png" alt="Die Vorschau „Das bekommt Claude – im Vergleich zum Original“: links die Tabelle mit den Spalten Flag und Abweichung, rechts der Bericht mit grünen Rahmen um die übernommenen Zeilen" loading="lazy"></a><figcaption>Die Vorschau zeigt jede Zeile so, wie Claude sie bekommt, mit Flag und Abweichung.</figcaption></figure>
+
+<h3>„auffällig“: rote Schrift</h3>
+<p><strong>Warum:</strong> Manche Labore markieren einen Wert nur durch rote Schrift, ohne <code>H</code> oder <code>L</code>. Ohne diese Markierung sähe Claude den Wert als unauffällig.</p>
+<p>Ist die Zahl rot gedruckt und gibt es keine H/L-Markierung, steht in der Spalte Flag <code>auffällig</code>. Steht im Bericht <code>H</code> oder <code>L</code>, gilt das. Ist die Farbe nicht sicher erkennbar, markiert die App nichts. Sie zeigt dann einen Prüfpunkt „Farbe unklar“, und du entscheidest.</p>
+<p class="klein">Rote Schrift ist für alle Vorlagen an. Im Assistenten kannst du sie je Vorlage in Schritt 3 abschalten.</p>
+
+<h3>Abweichung: das Vielfache der Grenze</h3>
+<p>Liegt ein Wert außerhalb des Referenzbereichs, rechnet die App aus, wie viel Mal so groß er ist wie die überschrittene Grenze:</p>
+<ul>
+  <li><code>1,10 × OG</code>: Der Wert ist 1,1-mal so groß wie die Obergrenze. Beispiel: Wert 22, Obergrenze 20.</li>
+  <li><code>0,50 × UG</code>: Der Wert ist halb so groß wie die Untergrenze. Beispiel: Wert 0,05, Untergrenze 0,1.</li>
+  <li><code>im Bereich</code>: Der Wert liegt zwischen den Grenzen.</li>
+</ul>
+<p>Ist keine Zahl oder keine rechenbare Referenz da, bleibt die Spalte leer. Die Zahl ist reine Rechnung, keine Bewertung. Was knapp und was weit daneben ist, beurteilst du bzw. die Auswertung mit Claude.</p>
+<p><strong>Warum keine Prozente:</strong> Viele Bereiche reichen über eine oder mehrere Zehnerpotenzen, z. B. bei Hormonen oder Keimanteilen. Solche Bereiche sind oft logarithmisch verteilt. Eine Angabe in Prozent der Bereichsbreite wäre dort falsch: Bei einem Bereich von 0,1 bis 5 läge der Wert 0,05 nur knapp unter der Grenze, obwohl er halb so groß ist wie die Untergrenze. Das Vielfache der Grenze stimmt bei schmalen und bei breiten Bereichen.</p>
+
+<h3>Einheiten</h3>
+<p><strong>Warum:</strong> Die App prüft jede Einheit. Fehlt sie oder kennt die App sie nicht, fragt sie nach. Bei einem Labor steht zu einem Parameter aber fast immer dieselbe Einheit.</p>
+<ul>
+  <li>Steht die Einheit in der Wert-Spalte, z. B. „12,3 mg/dl“, kommt sie von selbst in die Spalte Einheit.</li>
+  <li>Bei jeder Freigabe merkt sich die Vorlage die Einheit je Parameter. Fehlt sie später, macht der Prüfpunkt „Einheit fehlt“ einen Vorschlag. Eingetragen wird erst mit deinem Klick, nie still.</li>
+  <li>Auf der Seite „Einheiten“ trägst du eigene Einheiten ein und markierst Parameter, die „hat keine Einheit“ (z. B. Ratio, pH, INR). Dort fragt die App dann nicht mehr.</li>
+</ul>
+<figure class="hilfe-bild"><a href="/static/hilfe/einheiten.png" target="_blank"><img src="/static/hilfe/einheiten.png" alt="Die Seite „Einheiten“: Feld für eine neue Einheit, gemerkte Einheiten je Vorlage mit einem Feld „Parameter ohne Einheit“ und die Liste der eingebauten Einheiten" loading="lazy"></a><figcaption>Die Seite „Einheiten“: eigene Einheiten, gemerkte Einheiten je Vorlage und „Parameter ohne Einheit“.</figcaption></figure>
+
+<h3>Drei weiche Prüfpunkte</h3>
+<p><strong>Warum:</strong> Ein Tippfehler im Bericht oder eine ungewohnte Einheit fällt sonst erst bei Claude auf. Die App weist dich darauf hin, bevor etwas rausgeht.</p>
+<p><strong>Was du tust:</strong> Du entscheidest. Die drei Punkte sind weich: Sie halten die Freigabe nicht an und ändern keinen Wert. Claude bekommt, was du stehen lässt. Die Grenzwerte bleiben die aus dem Bericht.</p>
+<ul>
+  <li><strong>Wert unplausibel:</strong> Der Wert liegt weit außerhalb dessen, was bei diesem Parameter üblich ist, z. B. 1,2 statt 12.</li>
+  <li><strong>Einheit ungewöhnlich:</strong> Die Einheit passt nicht zu dem, was die App für diesen Parameter kennt.</li>
+  <li><strong>Referenzbereich anders:</strong> Der Bereich im Bericht weicht von dem ab, den die App sich für diese Vorlage gemerkt hat.</li>
+</ul>
+<p class="klein">Was du tun kannst, steht unter „Wenn etwas hakt“.</p>
+
+<h3>Grafiken</h3>
+<p>Grafiken gehen nur mit, wenn die Vorlage sie als Grafik-Bereich nennt („Als Bild an Claude geben“ im Assistenten, Schritt 3). Bei der Freigabe legt die App sie als Bilder neben die Tabelle. Vorher prüft sie jedes Bild auf Namen, Geburtsdatum und Nummern. Findet sie etwas, deckst du die Stelle im Assistenten mit „+ Abdeckung hinzufügen“ ab. Du siehst jede Grafik vor der Freigabe unter „Grafiken für Claude“.</p>
+
+<h3>Zweispaltiger Text</h3>
+<p>Erklärseiten in zwei Spalten würden Zeile für Zeile vermischt. Markierst du einen Textabschnitt im Assistenten als „zweispaltig“, liest die App erst die linke, dann die rechte Spalte.</p>

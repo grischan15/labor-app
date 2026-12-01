@@ -1,0 +1,126 @@
+{# Check point card: sentence, marked crop, buttons. kontext "dokument" = real forms; "assistent" = buttons with data-* for wizard.js.
+   Import with context (needs `zeilen` for the correction field). #}
+{% macro daten(f, aktion, schritt=none) -%}
+data-aktion="{{ aktion }}" data-schritt="{{ schritt if schritt is not none else '' }}" data-seite="{{ f.seite if f.seite is not none else '' }}" data-bbox="{{ f.bbox|tojson if f.bbox else '' }}" data-regel="{{ f.regel or '' }}" data-schluessel="{{ f.schluessel }}"
+{%- endmacro %}
+
+{% macro karte(f, dok, kontext) %}
+{% set ist_vorlage = PP_AKZEPTIERBAR(f) %}
+<li class="fund {{ 'hart' if f.hart }} {{ f.status }}">
+  <p class="satz">{{ PP_SATZ(f) }}</p>
+  <p class="meldung klein">{% if f.hart %}<strong>Kundendaten:</strong> {% endif %}Details: {{ f.meldung }}
+    {% if f.status == "bestaetigt" %}<span class="klein">({{ TABELLE_TEXTE.beim_anlernen if f.schluessel in (beim_anlernen or []) else "bestätigt" }})</span>{% elif f.status == "ausnahme" %}<span class="klein">(akzeptiert)</span>{% endif %}</p>
+  {% if f.bbox and f.seite is not none %}
+  {% set bereich = PP_AUSSCHNITT(zeilen, f) %}
+  {% set stelle_param = '%.4f,%.4f,%.4f,%.4f' % (f.bbox[0], f.bbox[1], f.bbox[2], f.bbox[3]) %}
+  <div class="kontext">
+    <img class="ausschnitt" alt="Ausschnitt aus dem Original"
+         src="/dokumente/{{ dok.dokument_id }}/ausschnitt.png?seite={{ f.seite }}&y0={{ '%.4f' % bereich.y0 }}&y1={{ '%.4f' % bereich.y1 }}&mark={{ stelle_param }}{{ bereich.extra }}">
+    <figure class="miniatur">
+      {% if kontext == "dokument" %}
+      <a href="/dokumente/{{ dok.dokument_id }}?seite={{ f.seite }}&stelle={{ stelle_param }}#original-seite-{{ f.seite }}" aria-label="Stelle im Original zeigen">
+      {% else %}
+      <a href="/dokumente/{{ dok.dokument_id }}/seite/{{ f.seite }}.png" target="_blank" rel="noopener" aria-label="Seite groß öffnen">
+      {% endif %}
+        <img src="/dokumente/{{ dok.dokument_id }}/seite/{{ f.seite }}.png" alt="Seite {{ f.seite + 1 }} klein, Stelle markiert" loading="lazy">
+        <div class="stelle" style="left: {{ '%.2f' % (f.bbox[0] * 100) }}%; top: {{ '%.2f' % (f.bbox[1] * 100) }}%; width: {{ '%.2f' % ((f.bbox[2] - f.bbox[0]) * 100) }}%; height: {{ '%.2f' % ((f.bbox[3] - f.bbox[1]) * 100) }}%"></div>
+      </a>
+      <figcaption class="klein">Seite {{ f.seite + 1 }} von {{ seitenzahl }}{% if kontext == "dokument" %} · <a href="/dokumente/{{ dok.dokument_id }}?seite={{ f.seite }}&stelle={{ stelle_param }}#original-seite-{{ f.seite }}">im Original zeigen</a>{% endif %}</figcaption>
+    </figure>
+  </div>
+  {% endif %}
+  {% if f.status == "offen" %}
+  <div class="aktionen">
+    {% if f.art == "farbe" and kontext == "dokument" and f.zeile is not none %}
+    {# Table path: the colour question gets its own answer; "Passt so" below means "not red". #}
+    <form method="post" action="/dokumente/{{ dok.dokument_id }}/zeilen/{{ f.zeile }}/ist-rot">
+      <button type="submit" {{ daten(f, "ist_rot") }}>Ist rot</button>
+    </form>
+    {% endif %}
+    {% if f.art == "probendatum" and kontext == "dokument" %}
+    {# Table path: type the sample date here instead of teaching the lab again. #}
+    <form method="post" action="/dokumente/{{ dok.dokument_id }}/probendatum" class="probendatum">
+      <label>Probendatum <input name="datum" placeholder="TT.MM.JJJJ" autocomplete="off"
+             required></label>
+      <button type="submit" {{ daten(f, "probendatum_eintippen") }}>Übernehmen</button>
+    </form>
+    {% endif %}
+    {% for k in PP_KNOEPFE(f) %}
+    {% if k.aktion == "sprung" %}
+      {% if kontext == "dokument" %}
+      <a class="knopf" {{ daten(f, "sprung", k.schritt) }} href="/dokumente/{{ dok.dokument_id }}/anlernen?schritt={{ k.schritt }}{% if f.seite is not none %}&seite={{ f.seite }}{% endif %}{% if f.bbox %}&stelle={{ '%.4f' % f.bbox[0] }},{{ '%.4f' % f.bbox[1] }},{{ '%.4f' % f.bbox[2] }},{{ '%.4f' % f.bbox[3] }}{% endif %}">{{ k.text }}</a>
+      {% else %}
+      <button type="button" {{ daten(f, "sprung", k.schritt) }}>{{ k.text }}</button>
+      {% endif %}
+    {% elif k.aktion == "akzeptieren" %}
+      {% if kontext == "assistent" %}<button type="button" {{ daten(f, "akzeptieren") }}>{{ k.text }}</button>{% endif %}
+    {% elif k.aktion == "akzeptieren_hart" %}
+      {% if kontext == "dokument" %}
+      {# bestaetigt stays empty until the confirmation window (hinweis_bestaetigen.js) sets it; without it the server refuses #}
+      <form method="post" action="/dokumente/{{ dok.dokument_id }}/funde/akzeptieren" data-bestaetigen>
+        <input type="hidden" name="schluessel" value="{{ f.schluessel }}">
+        <input type="hidden" name="bestaetigt" value="">
+        <button type="submit" class="zweitrangig" {{ daten(f, "akzeptieren_hart") }}>{{ k.text }}</button>
+      </form>
+      {% endif %}
+    {% elif k.aktion == "bestaetigen" %}
+      {% if kontext == "dokument" %}
+      <form method="post" action="/dokumente/{{ dok.dokument_id }}/funde/bestaetigen">
+        <input type="hidden" name="schluessel" value="{{ f.schluessel }}">
+        <button type="submit" {{ daten(f, "bestaetigen") }}>{{ k.text }}</button>
+      </form>
+      {% elif not ist_vorlage %}
+      <button type="button" {{ daten(f, "bestaetigen") }}>{{ k.text }}</button>
+      {% endif %}
+    {% elif k.aktion == "korrigieren" %}
+      {% if kontext == "dokument" %}
+      <form method="post" action="/dokumente/{{ dok.dokument_id }}/zellen" class="korrektur">
+        <input type="hidden" name="zeile" value="{{ f.zeile }}">
+        <input type="hidden" name="rolle" value="{{ f.rolle }}">
+        <input name="text" value="{{ f.vorschlag or zeilen[f.zeile].zellen[f.rolle].text }}" aria-label="Korrektur"
+               autocomplete="off" {% if f.rolle == "einheit" %}list="einheiten" placeholder="Einheit tippen oder wählen"{% endif %}>
+        <button type="submit" {{ daten(f, "korrigieren") }}>{{ k.text }}</button>
+        <div class="sonderzeichen" role="group" aria-label="Sonderzeichen einfügen">
+          {% for z in (["µ", "²", "³", "/", "%", "‰", "·", "×", "°"] if f.rolle == "einheit" else ["<", ">", "≤", "≥", "±", ",", ".", "µ", "%"]) %}
+          <button type="button" class="zeichen" data-zeichen="{{ z }}" aria-label="{{ z }} einfügen">{{ z }}</button>
+          {% endfor %}
+        </div>
+      </form>
+      {% else %}
+      <button type="button" {{ daten(f, "korrigieren") }}>{{ k.text }}</button>
+      {% endif %}
+    {% elif k.aktion == "kein_messwert" %}
+      {% if kontext == "dokument" and not f.hart %}
+      <form method="post" action="/dokumente/{{ dok.dokument_id }}/zeilen/{{ f.zeile }}/kein-messwert">
+        <button type="submit" class="zweitrangig" {{ daten(f, "kein_messwert") }}>{{ k.text }}</button>
+      </form>
+      {% endif %}
+    {% elif k.aktion == "zeile_weg" %}
+      {% if kontext == "dokument" %}
+      <form method="post" action="/dokumente/{{ dok.dokument_id }}/zeilen/{{ f.zeile }}/entfernen">
+        <button type="submit" class="zweitrangig" {{ daten(f, "zeile_weg") }}>{{ k.text }}</button>
+      </form>
+      {% else %}
+      <button type="button" class="zweitrangig" {{ daten(f, "zeile_weg") }}>{{ k.text }}</button>
+      {% endif %}
+    {% elif k.aktion == "hinweis_weg" %}
+      {% if kontext == "dokument" %}
+      {% if zeilen and zeilen[f.zeile].zellen.kommentar and zeilen[f.zeile].zellen.kommentar.text %}
+      <form method="post" action="/dokumente/{{ dok.dokument_id }}/zeilen/{{ f.zeile }}/hinweis-entfernen">
+        <button type="submit" class="zweitrangig" {{ daten(f, "hinweis_weg") }}>{{ k.text }}</button>
+      </form>
+      {% endif %}
+      {% else %}
+      <button type="button" class="zweitrangig" {{ daten(f, "hinweis_weg") }}>{{ k.text }}</button>
+      {% endif %}
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% if f.art == "farbe" and kontext == "dokument" %}
+  <p class="klein"><strong>Was passiert:</strong> {{ TABELLE_TEXTE.farbe_was_passiert }} <strong>Warum:</strong> {{ TABELLE_TEXTE.farbe_warum }}</p>
+  {% elif f.art == "probendatum" and kontext == "dokument" %}
+  <p class="klein"><strong>Was passiert:</strong> {{ TABELLE_TEXTE.probendatum_was_passiert }} <strong>Warum:</strong> {{ TABELLE_TEXTE.probendatum_warum }}</p>
+  {% endif %}
+  {% endif %}
+</li>
+{% endmacro %}

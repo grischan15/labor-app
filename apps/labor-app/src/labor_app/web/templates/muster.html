@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block titel %}Labor anlernen (ohne Kunde) – {{ MARKE.app_name }}{% endblock %}
+{% block hilfe_anker %}anlernen{% endblock %}
+{% block inhalt %}
+{% if gespeichert %}
+{# "Vorlage gespeichert": the other way is offered; a table template on the report means the PDF way is next. #}
+{% set tabelle_fertig = gespeichert.vorlage %}
+<h1>Vorlage gespeichert</h1>
+<section class="karte">
+  <p>Die Vorlage ist gespeichert. Sie gilt ab jetzt für jeden Bericht dieses Labors, auch bei deinen Kunden.</p>
+  <p class="klein"><strong>Was du tust:</strong> Lerne am selben Musterbericht auch den anderen Weg an, oder lösche den Musterbericht.</p>
+  <p class="klein"><strong>Warum:</strong> Der Musterbericht ist nur zum Anlernen da und geht nie an Claude. Mit dem Löschen verschwinden auch der eingetippte Name und das Geburtsdatum.</p>
+  <div class="aktionen">
+    {% if tabelle_fertig %}
+    <a class="knopf zweitrangig-link" href="/dokumente/{{ gespeichert.dokument_id }}/schwaerzen">Weitere Vorlage an diesem Bericht anlernen (Schwärzen)</a>
+    {% else %}
+    <a class="knopf zweitrangig-link" href="/dokumente/{{ gespeichert.dokument_id }}/anlernen">Weitere Vorlage an diesem Bericht anlernen (Tabelle)</a>
+    {% endif %}
+    <form method="post" action="/labore/anlernen/{{ gespeichert.dokument_id }}/loeschen" class="inline">
+      <button type="submit">Fertig – Musterbericht löschen</button>
+    </form>
+  </div>
+</section>
+{% else %}
+<h1>Labor anlernen (ohne Kunde)</h1>
+
+<dialog data-pflichtfenster="muster-anlernen" class="wz-dialog pflichtfenster" aria-labelledby="pf-titel-muster">
+  <p class="wz-dialog-titel" id="pf-titel-muster">Was du tust</p>
+  <p>{{ hinweis[0] }}</p>
+  <p class="wz-dialog-titel">Warum</p>
+  <p>{{ hinweis[1] }}</p>
+  <label class="pflichtfenster-haken"><input type="checkbox" data-pflichtfenster-aus> Hinweise dauerhaft ausblenden</label>
+  <p class="klein">Dann öffnen sich diese Fenster „Was du tust / Warum“ nicht mehr von selbst. Zurückholen: Hilfe → Hinweise.</p>
+  <p><button type="button" data-pflichtfenster-ok>Verstanden</button></p>
+</dialog>
+
+<section class="karte">
+  <form method="post" action="/labore/anlernen" enctype="multipart/form-data">
+    <div class="formular">
+      <label>PDF des Musterberichts <input type="file" name="datei" accept="application/pdf,.pdf" required></label>
+      <label>Vorname <input name="vorname" autocomplete="off" value="{{ werte.vorname or '' }}" required></label>
+      <label>Nachname <input name="nachname" autocomplete="off" value="{{ werte.nachname or '' }}" required></label>
+      <label>Geburtsdatum (TT.MM.JJJJ) <input name="geburtsdatum" autocomplete="off" inputmode="numeric" placeholder="TT.MM.JJJJ" value="{{ werte.geburtsdatum or '' }}" required></label>
+    </div>
+    <p class="klein">Name und Geburtsdatum so, wie sie im Musterbericht stehen.</p>
+    <div class="aktionen">
+      <button type="submit">Musterbericht einlesen</button>
+      <button type="button" class="textknopf" data-pflichtfenster-zeigen="muster-anlernen">Hinweis anzeigen</button>
+    </div>
+  </form>
+</section>
+
+{% if offen %}
+<section class="karte">
+  <h2>Offene Musterberichte</h2>
+  <p class="klein">Diese Musterberichte hast du noch nicht gelöscht. Lösche sie, wenn du mit dem Anlernen fertig bist.</p>
+  <ul class="ordnerliste">
+    {% for d in offen %}
+    <li>
+      <div><a href="/labore/anlernen/{{ d.dokument_id }}">Musterbericht vom {{ d.importiert[:10] }}{% if d.vorlage %} · Vorlage {{ d.vorlage }}{% endif %}</a></div>
+      <form method="post" action="/labore/anlernen/{{ d.dokument_id }}/loeschen" class="inline">
+        <button type="submit" class="zweitrangig">Löschen</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}
+{% block skripte %}<script src="/static/pflichtfenster.js{{ V }}"></script>{% endblock %}

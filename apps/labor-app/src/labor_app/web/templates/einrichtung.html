@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block hilfe_anker %}einrichtung{% endblock %}
+{% block titel %}{{ 'Einrichtung' if modus == 'einrichtung' else 'Einstellungen' }} – {{ MARKE.app_name }}{% endblock %}
+{% block inhalt %}
+<style>
+  .schritt { margin: 0 0 1.5rem; padding: 1rem 1.25rem; border: 1px solid #c8c8c8; border-radius: 4px; }
+  .schritt label { display: block; font-weight: 600; margin: .5rem 0 .25rem; }
+  .schritt input[type=text] { width: 100%; min-height: 48px; box-sizing: border-box; }
+  .schritt .zeile { display: flex; gap: .5rem; align-items: stretch; }
+  .schritt button, .abschicken { min-height: 48px; }
+  .schritt input[type=checkbox] { width: 24px; height: 24px; vertical-align: middle; }
+</style>
+{% if neu_starten %}
+  <h1>Fertig eingerichtet</h1>
+  <p class="hinweis ok" role="status" id="warten">Die Labor-App startet neu. Diese Seite lädt sich selbst, sobald sie bereit ist. Das dauert wenige Sekunden.</p>
+  <script>
+    (function () {
+      var altesEnde = {{ 'true' if modus == 'einrichtung' else 'false' }};  // old server gone (or setup server seen)
+      var start = Date.now();
+      function aufgeben() {
+        var p = document.getElementById('warten');
+        p.className = 'hinweis fehler';
+        p.setAttribute('role', 'alert');
+        p.textContent = 'Bitte die App von Hand neu starten. Was du tust: Schließe dieses Fenster und öffne die Labor-App wieder. Warum: Der automatische Neustart hat nach einer Minute nicht geklappt. Deine Einstellungen sind gespeichert.';
+      }
+      function pruefen() {
+        if (Date.now() - start > 60000) { aufgeben(); return; }
+        fetch('/gesund', {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (d) {
+          if (d && d.ok && !d.einrichtung && altesEnde) { location.href = '/'; } else { setTimeout(pruefen, 1000); }
+        }).catch(function () { altesEnde = true; setTimeout(pruefen, 1000); });
+      }
+      setTimeout(pruefen, 1500);
+    })();
+  </script>
+{% else %}
+<h1>{{ 'Willkommen – richte die Labor-App ein' if modus == 'einrichtung' else 'Einstellungen' }}</h1>
+{% if modus == 'einrichtung' %}
+<p>Fünf kurze Schritte. Zu jedem steht, was du tust und warum. Danach startet die App von selbst.</p>
+{% else %}
+<p>Nach dem Speichern startet die App neu. Die Labordaten bleiben, wo sie sind.</p>
+{% endif %}
+{% for f in fehler_liste %}<p class="hinweis fehler" role="alert">{{ f }}</p>{% endfor %}
+<form method="post" action="{{ aktion }}">
+  <section class="schritt">
+    <h2>1. Kundenarchiv</h2>
+    <p><strong>Was du tust:</strong> Wähle den Ordner, in dem deine Kundenordner liegen.</p>
+    <p><strong>Warum:</strong> Hier legt die App den fertigen Bericht ab und hängt pro Kunde eine Verknüpfung auf den Claude-Arbeitsordner ein. Sie schreibt dort sonst nichts und löscht nichts außer dieser Verknüpfung. Der Ordner muss lokal liegen, nicht in einer Cloud.</p>
+    <label for="kundenarchiv">Ordner</label>
+    <div class="zeile">
+      <input type="text" id="kundenarchiv" name="kundenarchiv" value="{{ werte.kundenarchiv }}" autocomplete="off">
+      <button type="button" data-waehlen="kundenarchiv" data-titel="Kundenarchiv wählen">Ordner wählen …</button>
+    </div>
+  </section>
+  <section class="schritt">
+    <h2>2. Labordaten</h2>
+    <p><strong>Was du tust:</strong> Prüfe den Vorschlag oder wähle einen anderen Ordner neben dem Kundenarchiv.</p>
+    <p><strong>Warum:</strong> Hier liegen die Datenbank mit Namen und Geburtsdaten sowie der Ordner, den Claude sieht. Er darf nicht im Kundenarchiv liegen, weil sein Pfad mit Claude geteilt wird und deshalb keinen Kundennamen enthalten darf.</p>
+    <label for="labordaten">Ordner</label>
+    <div class="zeile">
+      <input type="text" id="labordaten" name="labordaten" value="{{ werte.labordaten }}" autocomplete="off"{{ ' readonly' if modus != 'einrichtung' }}>
+      {% if modus == 'einrichtung' %}<button type="button" data-waehlen="labordaten" data-titel="Ordner für die Labordaten wählen">Ordner wählen …</button>{% endif %}
+    </div>
+    {% if modus != 'einrichtung' %}<p class="klein">Warum nicht änderbar: Hier liegen Datenbank und Claude-Ordner. Ein Umzug würde die Verbindung zu Cowork trennen.</p>{% endif %}
+  </section>
+  <section class="schritt">
+    <h2>3. Ordnernamen in den Kundenordnern</h2>
+    <p><strong>Was du tust:</strong> Lass die Namen stehen, wenn sie zu deinem Muster-Kundenordner passen.</p>
+    <p><strong>Warum:</strong> So findet die App in jedem Kundenordner den Platz für Laborberichte und Protokolle, und neue Kunden bekommen eine Kopie deines Musters.</p>
+    {% if modus != 'einrichtung' %}<p class="klein"><strong>Was passiert, wenn du einen Namen änderst:</strong> Die App sucht ab dann in jedem Kundenordner nach dem neuen Namen. Bestehende Ordner benennt sie nicht um. Wo der neue Name fehlt, meldet sie „Ordner fehlt“.</p>{% endif %}
+    {% for feld, label in namen_felder %}
+    <label for="{{ feld }}">{{ label }}</label>
+    <input type="text" id="{{ feld }}" name="{{ feld }}" value="{{ werte[feld] }}" autocomplete="off">
+    {% endfor %}
+  </section>
+  <section class="schritt">
+    <h2>4. Verknüpfung auf den Claude-Ordner</h2>
+    <p><strong>Was du tust:</strong> Der Name der Verknüpfung steht schon im Schritt 3. Hier musst du nichts weiter tun.</p>
+    <p><strong>Warum:</strong> Die Verknüpfung im Kundenordner führt zum anonymen Arbeitsordner dieses Kunden. So öffnest du Claude dort, ohne dass ein Kundenname im Pfad steckt.</p>
+  </section>
+  <section class="schritt">
+    <h2>5. Start und Verknüpfung</h2>
+    <p><strong>Was du tust:</strong> Lass den Haken bei „Verknüpfung auf dem Desktop“ stehen, wenn du die App mit einem Doppelklick öffnen willst.</p>
+    <p><strong>Warum:</strong> Die Verknüpfung „{{ MARKE.app_name }}“ liegt dann auf deinem Desktop. Ohne sie musst du den Programmordner suchen.</p>
+    <label for="desktop"><input type="checkbox" id="desktop" name="desktop" value="on"{{ ' checked' if werte.desktop }}> Verknüpfung auf dem Desktop</label>
+    <p><strong>Was du tust:</strong> Setze den Haken, wenn die App mit dem PC starten soll.</p>
+    <p><strong>Warum:</strong> Dann ist sie beim Öffnen des Browsers schon da. Du kannst sie jederzeit über „App beenden“ schließen.</p>
+    <label for="autostart"><input type="checkbox" id="autostart" name="autostart" value="on"{{ ' checked' if werte.autostart }}> Mit Windows starten</label>
+  </section>
+  <button type="submit" class="abschicken">{{ 'Einrichtung abschließen' if modus == 'einrichtung' else 'Speichern und neu starten' }}</button>
+</form>
+<script>
+  (function () {
+    function vorschlagHolen() {
+      var ziel = document.getElementById('labordaten');
+      var archiv = document.getElementById('kundenarchiv').value;
+      if (!ziel || ziel.readOnly || ziel.value || !archiv) { return; }
+      fetch('/api/labordaten-vorschlag?kundenarchiv=' + encodeURIComponent(archiv))
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d.pfad && !ziel.value) { ziel.value = d.pfad; } });
+    }
+    document.querySelectorAll('[data-waehlen]').forEach(function (knopf) {
+      knopf.addEventListener('click', function () {
+        var feld = document.getElementById(knopf.dataset.waehlen);
+        fetch('/api/ordner-waehlen', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({titel: knopf.dataset.titel, start: feld.value || null})
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (d.pfad) { feld.value = d.pfad; if (feld.id === 'kundenarchiv') { vorschlagHolen(); } }
+        });
+      });
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

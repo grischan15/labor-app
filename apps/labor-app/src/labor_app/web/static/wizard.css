@@ -1,0 +1,22 @@
+/* Wizard additions: jump hint bar, marked spot, accepted cards, draft/save notes. Colors only from app.css tokens. */
+.wz-hinweis { padding: 0.75rem 1rem; margin: 0.75rem 0; background: var(--ok-grund); border: 1px solid var(--akzent);
+  border-radius: var(--radius); color: var(--text); }
+.wz-hinweis[hidden] { display: none; }
+.wz-stelle { position: absolute; box-sizing: border-box; border: 3px solid var(--markier); background: transparent;
+  border-radius: var(--radius); pointer-events: none; z-index: 2; }
+.wz-passt { margin: 0.25rem 0 0; font-weight: 600; color: var(--akzent); }
+.wz-speichern-hinweis { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: var(--warn-grund); color: var(--text);
+  border-left: 4px solid var(--warn); border-radius: var(--radius); }
+.wz-speichern-hinweis[hidden] { display: none; }
+.wz-vorschau button[data-aktion] { min-height: 48px; min-width: 48px; }
+/* Graphic areas given to Claude as image: frame, covers (white = what Claude gets), draw surface. */
+.wz-bild-rahmen { position: absolute; box-sizing: border-box; border: 3px solid var(--akzent); background: transparent;
+  border-radius: var(--radius); pointer-events: none; z-index: 1; }
+.wz-bild-vorschlag { border-style: dashed; border-color: var(--markier); }
+.wz-abdeckung { position: absolute; box-sizing: border-box; background: var(--flaeche); border: 2px solid var(--markier);
+  border-radius: var(--radius); pointer-events: auto; cursor: move; touch-action: none; z-index: 3; }
+.wz-loeschen-abdeckung { transform: translate(-50%, -50%); }
+.wz-zeichnen { touch-action: none; }
+.wz-zeichnen > img { cursor: crosshair; touch-action: none; }
+/* Column beside a page (layout from app.css): buttons wrap, text stays readable. */
+.seiten-zeile__spalte .wz-aktionen { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }

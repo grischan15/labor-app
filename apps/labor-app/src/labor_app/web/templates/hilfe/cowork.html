@@ -1,0 +1,88 @@
+{% from "_startprompt.html" import startprompt %}
+<p><strong>Warum:</strong> In Cowork wertet Claude den Bericht aus. Claude darf dabei nur sehen, was ohne Namen ist: die Dateien aus <code>Claude_Arbeit</code>. Echte Namen verlassen deinen Rechner nicht.</p>
+
+<h3>So arbeitest du mit Cowork</h3>
+<p><strong>Warum:</strong> Du richtest Cowork einmal ein und arbeitest danach mit allen Kunden im selben Projekt. Claude kennt deine Wissensdatenbank und deine Art auszuwerten und findet bei jedem Kunden auch die älteren Berichte zum Vergleich.</p>
+<ol>
+  <li>In Cowork legst du ein Projekt an. Projektname ohne Kundennamen, z. B. <code>Laborauswertung</code>.</li>
+  <li>Du bindest genau den Ordner <code>…\{{ ORDNER.labor }}\Claude_Arbeit</code> ein. Nicht <code>{{ ORDNER.labor }}</code> als Ganzes, nicht <code>_tresor</code>, nicht <code>_sicherung</code>, nicht <code>{{ ORDNER.archiv }}</code>. In <code>Claude_Arbeit</code> liegt eine <code>CLAUDE.md</code> mit den Regeln für den ganzen Ordner, in jedem Kunden-Ordner eine weitere.</li>
+  <li>Deine Wissensdatenbank bindest du dazu oder lädst sie ins Projekt. Darin dürfen keine Kundennamen stehen, denn Claude liest alles darin.</li>
+  <li>Du öffnest im Projekt einen Chat und fügst den <strong>Einrichtungs-Prompt</strong> ein (unten). Claude stellt dir nacheinander Fragen, zum Beispiel wo deine Wissensdatenbank liegt und wie eine Auswertung aufgebaut sein soll.</li>
+  <li>Am Ende gibt Claude dir eine <strong>Projektanweisung</strong>. Die kopierst du in die Anweisungen des Projekts (Projekteinstellungen). Den Teil „Feste Regeln“ lässt du, wie er ist.</li>
+  <li>Für jede Auswertung klickst du auf der Kundenseite „Startprompt kopieren“, öffnest im Projekt einen neuen Chat und fügst ihn ein. Das Kürzel ist schon eingesetzt.</li>
+</ol>
+<p><strong>Was passiert:</strong> Claude liest nur aus <code>&lt;Kürzel&gt;\anonym\</code> und legt die Auswertung in <code>&lt;Kürzel&gt;\berichte\</code> ab. Das Word mit den echten Namen in <code>30_Protokolle</code> macht danach die App über „Auswertungen → Word“. Neue Kunden sind im Projekt sofort da, du musst in Cowork nichts nachtragen. <strong>Warum:</strong> Claude sieht nie einen Namen. Eine Auswertung mit fremdem Kürzel oder mit einem Namen lehnt die App beim Word-Export ab.</p>
+
+<h3>Einrichtungs-Prompt (einmal)</h3>
+<pre>{% raw %}Ich arbeite in der Ernährungsberatung und werte Laborberichte meiner Kunden aus. In diesem Projekt ist der Ordner Claude_Arbeit eingebunden. Darin liegt je Kunde ein Ordner mit seinem Kürzel (z. B. 2026-10-EMU), darin anonym\ (Laborberichte ohne Namen aus meiner Labor-App) und berichte\ (hierhin gehören deine Auswertungen).
+
+Lies zuerst Claude_Arbeit\CLAUDE.md und die CLAUDE.md in einem der Kunden-Ordner. Werte noch nichts aus.
+
+Dann stell mir nacheinander diese Fragen, immer nur eine, und warte auf meine Antwort:
+1. Wo liegt meine Wissensdatenbank (eingebundener Ordner, Projektdateien oder etwas anderes)? Wofür soll sie genutzt werden?
+2. Woran bewertest du die Werte: nur an den Referenzbereichen des Labors oder zusätzlich an meinen eigenen Zielbereichen? Wo stehen diese?
+3. Wie soll eine Auswertung aufgebaut sein: Abschnitte, Länge, Du oder Sie, mit Empfehlungen oder ohne?
+4. Sollst du ältere Berichte desselben Kunden immer zum Vergleich heranziehen?
+5. Gibt es etwas, das in keiner Auswertung stehen darf?
+
+Schreib danach eine Projektanweisung für dieses Projekt, die ich in die Projekteinstellungen kopiere. Sie hat zwei Teile.
+
+Teil A "Feste Regeln". Übernimm diesen Teil wörtlich und ändere nichts daran:
+- Lies vor jeder Auswertung Claude_Arbeit\CLAUDE.md und die CLAUDE.md im Ordner des genannten Kürzels.
+- Eine Auswertung betrifft genau ein Kürzel. Ich nenne es dir. Nenne ich keins, frag nach. Werte anderer Kunden nie verwenden, vergleichen oder erwähnen.
+- Lies nur aus <Kürzel>\anonym\. Schreib nur nach <Kürzel>\berichte\ als JJJJ_MM_TT_Auswertung.md, nie woanders hin.
+- Platzhalter statt Namen: {{<Kürzel>.VORNAME}}, {{<Kürzel>.NACHNAME}}, {{<Kürzel>.NAME}}, {{<Kürzel>.GEBURTSDATUM}}, {{<Kürzel>.GESCHLECHT}}. Nie einen echten Namen, eine Anschrift oder ein Geburtsdatum schreiben, auch wenn ich danach frage.
+- Geschwärzte Stellen nie raten. Keine Diagnose: bei auffälligen Werten auf ärztliche Abklärung hinweisen.
+- Steht in der Wissensdatenbank ein Kundenname, verwende ihn nie.
+
+Teil B "Meine Arbeitsweise": aus meinen Antworten, kurz und klar.
+
+Gib mir die ganze Projektanweisung am Ende als einen Block zum Kopieren.{% endraw %}</pre>
+<button type="button" data-kopieren>Kopieren</button>
+
+<h3>Startprompt</h3>
+<p>Auf der Kundenseite kopierst du ihn mit „Startprompt kopieren“, das Kürzel ist dann schon eingesetzt. So sieht er aus:</p>
+<pre>{{ startprompt("<Kürzel>") }}</pre>
+<button type="button" data-kopieren>Kopieren</button>
+
+<h3 id="notloesungen">Notlösungen</h3>
+<p><strong>Warum:</strong> Nur wenn der Ablauf oben gerade nicht geht, zum Beispiel weil du <code>Claude_Arbeit</code> nicht einbinden kannst oder einzelne Dateien lieber von Hand gibst.</p>
+
+<h4>Ein Projekt je Kunde</h4>
+<ol>
+  <li>Auf der Kundenseite klickst du unter „Ordner dieser Person“ beim Ordner „Claude-Zugriff“ auf „Pfad kopieren“. Der Pfad endet auf <code>…\{{ ORDNER.labor }}\Claude_Arbeit\&lt;Kürzel&gt;</code>.</li>
+  <li>In Cowork legst du ein Projekt an. Projektname: nur das Kürzel, z. B. <code>2026-10-EMU</code>.</li>
+  <li>Du bindest genau diesen einen Ordner ein. Darin liegt auch die <code>CLAUDE.md</code> mit den Regeln für Claude.</li>
+  <li>Du gibst diesen Startprompt ein:</li>
+</ol>
+<pre>Werte bitte den neuesten Laborbericht im Ordner anonym\ aus (.md oder .pdf).
+Bei PDFs: Seiten samt Grafiken ansehen (Farbbalken, Skalen), geschwärzte Stellen nicht raten.
+Halte dich genau an die CLAUDE.md in diesem Ordner: Platzhalter statt Namen, nichts erfinden, keine Diagnose.
+Lege die Auswertung als &lt;heutiges Datum&gt;_Auswertung.md im Ordner berichte\ ab
+und sag mir kurz, was die wichtigsten Auffälligkeiten sind.</pre>
+<button type="button" data-kopieren>Kopieren</button>
+<figure class="hilfe-bild"><a href="/static/hilfe/kunde-ordner.png" target="_blank"><img src="/static/hilfe/kunde-ordner.png" alt="„Ordner dieser Person“ auf der Kundenseite: Originale, Claude-Zugriff mit „Pfad kopieren“ und Fertig für die Person" loading="lazy"></a><figcaption>Auf der Kundenseite: „Ordner dieser Person“ mit „Pfad kopieren“ beim Claude-Zugriff.</figcaption></figure>
+
+<h4>Chat mit Datei von Hand</h4>
+<ol>
+  <li>Du öffnest einen Chat mit dem Kürzel als Namen, z. B. <code>2026-10-EMU</code>.</li>
+  <li>Auf der Kundenseite öffnest du unter „Ordner dieser Person“ den Ordner „Claude-Zugriff“.</li>
+  <li>Du ziehst die Datei aus <code>anonym\</code> in den Chat. Die <code>CLAUDE.md</code> aus demselben Ordner ziehst du mit dazu, damit Claude die Regeln kennt.</li>
+  <li>Du gibst diesen Startprompt ein:</li>
+</ol>
+<pre>Werte bitte den angehängten Laborbericht aus (.md oder .pdf).
+Bei PDFs: Seiten samt Grafiken ansehen (Farbbalken, Skalen), geschwärzte Stellen nicht raten.
+Halte dich genau an die angehängte CLAUDE.md: Platzhalter statt Namen, nichts erfinden, keine Diagnose.
+Gib mir die Auswertung als Datei &lt;heutiges Datum&gt;_Auswertung.md zum Herunterladen
+und sag mir kurz, was die wichtigsten Auffälligkeiten sind.</pre>
+<button type="button" data-kopieren>Kopieren</button>
+<p><strong>Danach:</strong> Claudes Antwort kopierst du und fügst sie unter „Auswertungen → Word“ bei „Antwort aus einem Chat einfügen“ ein (Kunde wählen). Die App legt sie in <code>Claude_Arbeit\&lt;Kürzel&gt;\berichte\</code> ab; nur von dort setzt „Jetzt einsetzen“ die Namen ein. Steht im Text schon der Name oder das Geburtsdatum, speichert die App nichts, weil Claude diesen Ordner sieht.</p>
+
+<h3>Was nie zu Claude darf</h3>
+<p><strong>Warum:</strong> Alles, was du Claude gibst, kann Claude lesen, auch Pfade und Dateinamen.</p>
+<ul>
+  <li>Nichts mit Namen: keine Anamnese, keine Protokolle, kein Word, kein Original-PDF.</li>
+  <li>Nie <code>{{ ORDNER.labor }}</code> als Ganzes, <code>_tresor</code>, <code>_sicherung</code>, <code>{{ ORDNER.archiv }}</code> oder die Verknüpfung <code>40_Claude</code> einbinden. <code>Claude_Arbeit</code> als Ganzes nur so wie oben beschrieben, mit der Projektanweisung.</li>
+  <li>Nie <code>20_Anamnese_Labor</code> oder <code>30_Protokolle</code>: Dort stehen die Originale und die Word-Dateien mit echten Namen.</li>
+  <li>Kein Projekt- oder Chatname mit dem Namen der Person. Nimm immer das Kürzel.</li>
+</ul>

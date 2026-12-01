@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% from "_startprompt.html" import startprompt %}
+{% block hilfe_anker %}ablauf{% endblock %}
+{% block inhalt %}
+<h1>{{ kunde.kunden_id }} · {{ kunde.vorname }} {{ kunde.nachname }}</h1>
+{% if fertig_meldung %}
+<section class="hinweis ok" id="fertig-meldung" role="status">
+  <p>{{ fertig_meldung }}</p>
+  <button type="button" data-kopieren-von="startprompt-text">Startprompt kopieren</button>
+</section>
+{% endif %}
+{% if archiv_aktiv and not kunde.kundenordner %}{% set ko_ebene = "h2" %}{% include "_kundenordner.html" %}{% endif %}
+{% include "_neue_berichte.html" %}
+<section class="karte" id="hinzufuegen">
+  <h2>Laborbericht hinzufügen</h2>
+  <form id="upload" method="post" action="/kunden/{{ kunde.kunden_id }}/dokumente" enctype="multipart/form-data">
+    <label class="ablage" id="ablage">
+      <input type="file" name="datei" accept="application/pdf,.pdf" required>
+      <span>PDF hierher ziehen oder klicken</span>
+    </label>
+    <button type="submit">Einlesen</button>
+    <p class="klein" id="laeuft" hidden>Wird eingelesen … Gescannte Berichte brauchen etwa 10 Sekunden pro Seite.</p>
+  </form>
+  <p class="klein"><strong>Was passiert:</strong> Die App liest die Werte und legt das PDF an zwei Stellen ab: in der App (unter „Originale“) und{% if kunde.kundenordner %} im Kundenordner unter <code>{{ ordner_namen.eingang }}</code>{% else %}, sobald ein Kundenordner zugeordnet ist, auch in dessen Eingangsordner{% endif %}. Liegt dasselbe PDF dort schon, legt sie keine zweite Kopie an. An Claude geht noch nichts. <strong>Warum:</strong> So liegen alle Originale dieser Person in deinem Kundenordner, egal ob du sie hierher ziehst oder dort ablegst. Erst nach deiner Prüfung und Freigabe legt die App etwas in den Ordner, den Claude sieht.</p>
+</section>
+<section id="berichte">
+<h2>Berichte</h2>
+{% if dokumente %}
+<p class="klein">Das Datum öffnet die Berichtsseite, der Status führt zum Ergebnis.</p>
+<details class="mehr">
+  <summary>Mehr dazu</summary>
+  <div class="tabellen-hilfe">
+    <ul>
+      <li><strong>Eingelesen (Datum)</strong> öffnet die <strong>Berichtsseite</strong>. Dort arbeitest du am Bericht: Weg wählen (PDF oder Tabelle), vorbereiten, Vorlage ändern, Bericht entfernen.</li>
+      <li><strong>Status</strong> springt zum <strong>Ergebnis</strong>: zur Prüfseite, solange etwas offen ist, nach der Übergabe zu dem, was Claude bekommen hat. Ändern kannst du dort erst, wenn du die Freigabe zurückziehst.</li>
+    </ul>
+  </div>
+  <p class="klein"><strong>Falscher Kunde?</strong> Mit „Bericht entfernen“ löschst du einen Bericht, der noch nicht an Claude übergeben ist, samt allem, was du daran geprüft hast. Ein PDF, das du selbst in den Kundenordner gelegt hast, bleibt. Hast du den Bericht hierher gezogen, löscht die App auch die Kopie, die sie dafür im Kundenordner abgelegt hat, damit er nicht beim falschen Kunden liegen bleibt. <strong>Warum:</strong> Die App sucht und schwärzt nur Name und Geburtsdatum der Person, bei der der Bericht liegt. Gehört er einem anderen Menschen, bliebe dessen Name für Claude lesbar. Lies ihn danach beim richtigen Kunden ein.</p>
+</details>
+{% set ns = namespace(entfernbar=false) %}
+{# colours of the existing status classes; the art stays as its own class s-<art> #}
+{% set farbe = {"fertig": "s-freigegeben", "offen": "s-pruefen", "anlernen": "s-vorlage_fehlt", "fehler": "s-fehler", "unklar": "s-pruefen"} %}
+<table class="liste">
+  <thead><tr><th>Eingelesen</th><th>Labor</th><th>Probendatum</th><th>Status</th><th>Risiko</th><th>Datei für Claude</th><th></th></tr></thead>
+  <tbody>
+  {% for d, s in staende %}
+    <tr>
+      <td><a href="/dokumente/{{ d.dokument_id }}" title="Berichtsseite öffnen: am Bericht arbeiten">{{ d.importiert[:16].replace("T", " ") }}</a></td>
+      <td>{{ s.labor }}</td>
+      <td>{{ s.probendatum or "–" }}</td>
+      <td><a href="{{ s.link }}" title="Zum Ergebnis: Prüfseite oder was Claude bekommen hat"><span class="status s-{{ s.art }} {{ farbe.get(s.art, '') }}">{{ s.status_text }}</span></a></td>
+      <td>{{ s.risiko_text }}</td>
+      <td>{% for n in s.dateien %}{{ n }}{% if not loop.last %}<br>{% endif %}{% else %}–{% endfor %}</td>
+      <td>{% if not s.freigegeben %}{% set ns.entfernbar = true %}<button type="button" class="zweitrangig" data-bericht-entfernen="{{ d.dokument_id }}">Bericht entfernen</button>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if ns.entfernbar %}{% include "_bericht_entfernen.html" %}{% endif %}
+<div class="karte" id="auswerten">
+  <p><strong>Auswerten in Cowork:</strong> Öffne in deinem Cowork-Projekt einen neuen Chat und füge den Startprompt ein. Das Kürzel {{ kunde.kunden_id }} ist schon eingesetzt.</p>
+  <button type="button" data-kopieren-von="startprompt-text">Startprompt kopieren</button>
+  <details class="mehr">
+    <summary>Text ansehen</summary>
+    <pre id="startprompt-text">{{ startprompt(kunde.kunden_id) }}</pre>
+  </details>
+</div>
+{% else %}
+<p>Noch keine Berichte.</p>
+{% endif %}
+</section>
+<section id="ordner">
+  <h2>Ordner dieser Person</h2>
+  {% if archiv_aktiv and kunde.kundenordner %}{% set ko_ebene = "h3" %}{% include "_kundenordner.html" %}{% endif %}
+  <div class="karte">
+    <ul class="ordnerliste">
+      {% for art, titel, text in [
+        ("original", "Originale", "Die hochgeladenen PDFs mit Namen. Bleiben auf diesem PC, gehen nie an Claude."),
+        ("claude", "Claude-Zugriff", "Nur pseudonymisierte Dateien (" ~ kunde.kunden_id ~ "). Nur hierauf greift Claude/Cowork zu."),
+        ("fertig", "Fertig für die Person", "Auswertungen mit echten Namen – zum Weitergeben, z. B. über Google Drive.")] %}
+      <li class="ordner-{{ art }}">
+        <div>
+          <strong>{{ titel }}</strong>
+          <p class="klein">{{ text }}</p>
+          {% if art == "claude" %}
+          <input type="text" readonly id="claude-pfad" class="pfad" value="{{ ordner[art] }}" onclick="this.select()">
+          {% else %}
+          <code class="pfad">{{ ordner[art] }}</code>
+          {% endif %}
+        </div>
+        <div class="aktionen">
+          {% if art == "claude" %}<button type="button" class="zweitrangig" data-kopieren-von="claude-pfad">Pfad kopieren</button>{% endif %}
+          <form method="post" action="/kunden/{{ kunde.kunden_id }}/ordner/{{ art }}">
+            <button type="submit" class="zweitrangig">Öffnen</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="klein">Arbeitest du ohne eingebundenen Ordner? Andere Möglichkeiten findest du in der <a href="/hilfe#notloesungen" target="_blank">Hilfe</a>.</p>
+  </div>
+</section>
+<section class="karte" id="loeschen">
+  <h2>Kunde löschen</h2>
+  <p class="klein"><strong>Warum:</strong> Das Löschen entfernt alle Daten dieser Person aus der App: Berichte, Originale, Fertig-Dateien und den Claude-Ordner. Dein Kundenordner bleibt unberührt, nur die Verknüpfung dazu verschwindet. Sicherungen enthalten die Person weiter. Das Löschen lässt sich nicht rückgängig machen, darum tippst du zur Bestätigung das Kürzel ein.</p>
+  <form method="post" action="/kunden/{{ kunde.kunden_id }}/loeschen" class="formular">
+    <label>Kürzel zur Bestätigung ({{ kunde.kunden_id }})
+      <input type="text" name="bestaetigung" autocomplete="off" required>
+    </label>
+    <button type="submit" class="zweitrangig">Kunde endgültig löschen</button>
+  </form>
+</section>
+{% endblock %}
+{% block skripte %}<script src="/static/upload.js{{ V }}"></script>
+<script src="/static/kopieren.js{{ V }}"></script>
+<script>
+// The message after a release is shown once: drop its parameters, so reloading the page does not show it again.
+(function () {
+  "use strict";
+  var u = new URL(window.location.href);
+  if (!u.searchParams.has("freigegeben")) return;
+  u.searchParams.delete("freigegeben");
+  u.searchParams.delete("weg");
+  history.replaceState(null, "", u.pathname + u.search + u.hash);
+})();
+</script>{% endblock %}

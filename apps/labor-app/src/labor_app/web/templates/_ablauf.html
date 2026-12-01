@@ -1,0 +1,21 @@
+{# Flow rail: expects `ablauf` (dict from berichtsstand.ablauf). Colour never carries meaning alone: mark + word. #}
+{% macro _bahn(titel, klasse, schritte, satz, name=None) %}
+<section class="ablauf__bahn ablauf__bahn--{{ klasse }}">
+  <h3 class="ablauf__wort-bahn">{{ titel }}</h3>
+  {% if name %}<p class="ablauf__name">{{ name }}</p>{% endif %}
+  <p class="ablauf__satz">{{ satz }}</p>
+  <ol class="ablauf__schritte">
+    {% for s in schritte %}
+    <li class="ablauf__schritt ablauf__schritt--{{ s.zustand }}"{% if s.zustand == "aktiv" %} aria-current="step"{% endif %}>
+      <span class="ablauf__marke" aria-hidden="true">{% if s.zustand == "erledigt" %}✓{% elif s.zustand == "aktiv" %}●{% else %}○{% endif %}</span>
+      {% if s.link %}<a href="{{ s.link }}">{{ s.text }}</a>{% else %}<span>{{ s.text }}</span>{% endif %}
+      <span class="ablauf__zustand">{% if s.zustand == "erledigt" %}erledigt{% elif s.zustand == "aktiv" %}jetzt{% else %}noch offen{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endmacro %}
+<nav class="ablauf" aria-label="Ablauf">
+  {{ _bahn("Vorlage – je Labor", "vorlage", ablauf.vorlage, ablauf.vorlage_satz, ablauf.vorlage_name) }}
+  {{ _bahn("Dieser Bericht", "bericht", ablauf.bericht, ablauf.bericht_satz) }}
+</nav>

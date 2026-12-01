@@ -1,0 +1,118 @@
+{
+  "bilder": [
+    {
+      "datei": "archiv-schritt1.png",
+      "quelle": "synthetisch",
+      "seite": "/archiv/einrichten/<token>",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "archiv-schritt3.png",
+      "quelle": "synthetisch",
+      "seite": "/archiv/einrichten/<token>",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "archiv-schritt4.png",
+      "quelle": "synthetisch",
+      "seite": "/archiv/einrichten/<token>",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "assistent-schritt1.png",
+      "quelle": "synthetisch",
+      "seite": "/dokumente/7ef8e077bc794a8cabd9bf9ac6e6fb22/anlernen",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "assistent-schritt5.png",
+      "quelle": "synthetisch",
+      "seite": "/dokumente/7ef8e077bc794a8cabd9bf9ac6e6fb22/anlernen",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "dokument-pruefpunkt.png",
+      "quelle": "synthetisch",
+      "seite": "/dokumente/984aae3ae8444d578b48478c928e2109?weg=tabelle",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "dokument-zwei-wege.png",
+      "quelle": "synthetisch",
+      "seite": "/dokumente/7ef8e077bc794a8cabd9bf9ac6e6fb22",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "echtdaten.png",
+      "quelle": "synthetisch",
+      "seite": "/echtdaten",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "einheiten.png",
+      "quelle": "synthetisch",
+      "seite": "/einheiten",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "einrichtung.png",
+      "quelle": "synthetisch",
+      "seite": "/",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "kunde-ordner.png",
+      "quelle": "synthetisch",
+      "seite": "/kunden/2026-12-EMU",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "kunde.png",
+      "quelle": "synthetisch",
+      "seite": "/kunden/2026-12-EMU",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "kundenliste-archiv.png",
+      "quelle": "synthetisch",
+      "seite": "/",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "kundenliste.png",
+      "quelle": "synthetisch",
+      "seite": "/",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "pdf-pruefung.png",
+      "quelle": "synthetisch",
+      "seite": "/dokumente/7ef8e077bc794a8cabd9bf9ac6e6fb22/schwaerzen",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "schwaerzen.png",
+      "quelle": "synthetisch",
+      "seite": "/dokumente/7ef8e077bc794a8cabd9bf9ac6e6fb22/schwaerzen",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "sicherung.png",
+      "quelle": "synthetisch",
+      "seite": "/sicherung",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "vorlagen.png",
+      "quelle": "synthetisch",
+      "seite": "/vorlagen",
+      "erzeugt": "2026-12-01"
+    },
+    {
+      "datei": "vorschau-spalten.png",
+      "quelle": "synthetisch",
+      "seite": "/dokumente/7ef8e077bc794a8cabd9bf9ac6e6fb22?weg=tabelle",
+      "erzeugt": "2026-12-01"
+    }
+  ]
+}
